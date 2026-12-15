@@ -1,0 +1,295 @@
+---
+title: 'Style the custom scrollbar thumb'
+description: 'Style the DalaScroll thumb and track with CSS custom properties, class props, and data attributes for gradients, borders, shadows, and state changes.'
+---
+
+Custom scrollbars render a track and a thumb for each scrollable axis. The component owns the properties that position and size them, and exposes the remaining visual properties through CSS custom properties and class props. This page shows how to color, fill, outline, and animate a thumb without breaking its measured size.
+
+<Frame caption="Six thumb treatments from the demo: gradient, outline, glow, square, soft, and desktop.">
+	<img
+		src="/images/thumb-styles.png"
+		alt="Six DalaScroll panels showing a gradient thumb, an outlined thumb, a glowing teal thumb, and square, soft, and desktop thumbs"
+	/>
+</Frame>
+
+## Choose the right API
+
+| What you want to change                | Use                                                                |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Thumb color, gradient, radius, opacity | CSS custom properties on the root or an ancestor                   |
+| Track thickness and inset              | `--dala-scroll-scrollbar-size` and `--dala-scroll-scrollbar-inset` |
+| Arrow buttons at the track ends        | `stepper="arrows"`                                                 |
+| Stepper background, border, glyph      | `--dala-scroll-stepper-*` custom properties                        |
+| Border, shadow, filter, backdrop       | `thumbClass` or `scrollbarClass`                                   |
+| State styles                           | Data attributes such as `data-dragging` and `data-visible`         |
+
+The component's base styles are unlayered. Tailwind utilities and other layered CSS cannot override the thumb `background` or `border-radius`, so set those two through the variables. Every other property is free.
+
+<Note>
+	Thumbs use `box-sizing: border-box`. Borders and padding stay inside the track, and adding a
+	border does not change the measured thumb size.
+</Note>
+
+## Fill the thumb
+
+`--dala-scroll-thumb-background` accepts any `background` value and falls back to `--dala-scroll-thumb-color`. Use it for gradients or layered images:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	style="--dala-scroll-thumb-opacity: 0.9; --dala-scroll-thumb-background: linear-gradient(180deg, #2dd4bf, #6366f1)"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+For a flat color, set `--dala-scroll-thumb-color`. It defaults to `currentColor`, so the thumb follows the surrounding text color until you override it:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	style="--dala-scroll-thumb-color: var(--color-teal-400)"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+## Square and low-radius thumbs
+
+Desktop scrollbars are usually square or barely rounded, which is a good default for dense interfaces. `--dala-scroll-thumb-radius` accepts any length: `0` gives a square thumb, and small values soften the corners without turning the thumb into a pill.
+
+```svelte
+<!-- Square: 0 radius -->
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	style="--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400)"
+>
+	<p>Content</p>
+</DalaScroll>
+
+<!-- Soft: a few pixels of rounding -->
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	style="--dala-scroll-thumb-radius: 3px; --dala-scroll-thumb-color: var(--color-neutral-400)"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+Pair a square thumb with a slightly wider track to match desktop scrollbars:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	scrollbarClass="track"
+	style="--dala-scroll-thumb-radius: 0; --dala-scroll-scrollbar-size: 0.875rem; --dala-scroll-scrollbar-inset: 0"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+<Note>
+	A radius larger than half the thumb's short side looks the same as a full pill. On a 10px track,
+	any radius above about 5px is visually equivalent, so pick `0` to `3px` for a desktop look and let
+	the default `999px` cover the pill style.
+</Note>
+
+## Add borders, shadows, and filters
+
+`thumbClass` receives a class list on every custom thumb. Borders, shadows, filters, and backdrop effects do not conflict with the component styles. With Tailwind, pass utilities directly:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	thumbClass="border-2 border-teal-400/70 shadow-[0_0_16px_rgba(45,212,191,0.85)]"
+	style="--dala-scroll-thumb-color: var(--color-teal-400)"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+With plain CSS, target the class from global CSS. When the styles live inside a Svelte component, wrap the selector in `:global()` because the thumb belongs to the child component:
+
+```svelte
+<DalaScroll scrollbars="custom" visibility="always" thumbClass="demo-thumb" class="h-64">
+	<p>Content</p>
+</DalaScroll>
+
+<style>
+	:global(.demo-thumb) {
+		border: 1px solid rgb(255 255 255 / 0.35);
+		box-shadow: 0 0 12px rgb(45 212 191 / 0.5);
+		filter: saturate(1.2);
+	}
+</style>
+```
+
+## Style the track
+
+`scrollbarClass` applies to each track. The component does not set a track background, so a class is enough for a visible rail:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	scrollbarClass="bg-neutral-800"
+	style="--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400); --dala-scroll-scrollbar-size: 0.75rem; --dala-scroll-scrollbar-inset: 0.25rem"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+With plain CSS, target the class from global CSS and use `:global()` inside a component:
+
+```css
+.demo-track {
+	background: rgb(255 255 255 / 0.06);
+	border-radius: 999px;
+}
+```
+
+Keep in mind that the track is the pointer target for track clicks. A background is safe; avoid padding that pushes the thumb outside the clickable area, and prefer `--dala-scroll-scrollbar-size` when you need a thicker bar.
+
+## Keep the track visible
+
+Custom scrollbars fade in and out based on `visibility`, and a bar only renders when its axis can scroll. Set `visibility="always"` to keep the rail on screen: it stays visible while the content overflows and disappears automatically when the axis has no scroll range.
+
+```svelte
+<DalaScroll scrollbars="custom" visibility="always" class="h-64">
+	<p>Content</p>
+</DalaScroll>
+```
+
+`auto` shows the bar while hovering or scrolling, `hover` only while the pointer is inside, and `scroll` only while scrolling. Pair `always` with a track background when you want a desktop-style rail that never fades away.
+
+## Retro arrow buttons
+
+`stepper="arrows"` draws a native button at each end of the track, the way classic desktop scrollbars do. The component reserves the space those buttons need, so the thumb never overlaps them.
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	stepper="arrows"
+	class="h-64"
+	scrollbarClass="bg-neutral-800"
+	style="--dala-scroll-scrollbar-size: 1.25rem; --dala-scroll-scrollbar-inset: 0; --dala-scroll-stepper-size: 1.25rem; --dala-scroll-stepper-background: var(--color-neutral-700); --dala-scroll-stepper-border: 1px solid var(--color-neutral-500); --dala-scroll-stepper-color: var(--color-neutral-200); --dala-scroll-thumb-radius: 0"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+Each button moves one `step` toward the start or the end of the axis and disables itself at the edges. The buttons render outside the `role="scrollbar"` element, so they keep native button semantics and stay reachable with the keyboard.
+
+Set `--dala-scroll-scrollbar-size` and `--dala-scroll-stepper-size` to the same value for square arrows, the classic look. Background, border, and glyph color come from the stepper variables because the component owns them. Shadows and filters still work through `stepperClass` with the `:global()` pattern.
+
+<Note>
+	`--dala-scroll-stepper-size` sets both the button size and the space reserved in the track, so the
+	two always match. While the stepper is enabled, the track padding belongs to the component.
+</Note>
+
+<Frame caption="A styled track with a persistent rail, a retro stepper with arrows at the track ends, and custom step buttons above and below the area.">
+	<img
+		src="/images/track-controls.png"
+		alt="Three DalaScroll panels: one with a square thumb on a persistent gray track, one with arrow buttons at the ends of the track, and one with Up and Down buttons around the scroll area"
+	/>
+</Frame>
+
+## Add step buttons
+
+The component does not render arrow buttons for you. Compose them with the instance methods: place a button above and below the area, call `scrollBy` with `behavior: 'smooth'`, and read `metrics.atStartY` and `metrics.atEndY` to disable the edges.
+
+```svelte
+<script lang="ts">
+	import { DalaScroll, type DalaScrollMetrics } from 'dala-scroll';
+
+	let scroll = $state<DalaScroll>();
+	let metrics = $state<DalaScrollMetrics>();
+	const step = 72;
+</script>
+
+<button
+	disabled={metrics?.atStartY}
+	onclick={() => scroll?.scrollBy({ top: -step, behavior: 'smooth' })}
+>
+	Up
+</button>
+
+<DalaScroll
+	bind:this={scroll}
+	bind:metrics
+	scrollbars="custom"
+	visibility="always"
+	class="h-64"
+	scrollbarClass="bg-neutral-800"
+>
+	<p>Content</p>
+</DalaScroll>
+
+<button
+	disabled={metrics?.atEndY}
+	onclick={() => scroll?.scrollBy({ top: step, behavior: 'smooth' })}
+>
+	Down
+</button>
+```
+
+Swap `top` for `left` on a horizontal axis. Because metrics update during smooth scrolling, the buttons enable and disable as the thumb moves.
+
+## Style by state
+
+Custom scrollbars expose data attributes, so state styles need no JavaScript. The track carries `data-visible`, `data-scrollable`, `data-dragging`, and `data-orientation`:
+
+```css
+[data-dala-scroll-scrollbar][data-dragging='true'] .demo-thumb {
+	box-shadow: 0 0 16px rgb(45 212 191 / 0.8);
+}
+
+[data-dala-scroll-scrollbar][data-visible='true'] .demo-track {
+	background: rgb(255 255 255 / 0.08);
+}
+```
+
+The root also exposes `data-hovering`, `data-focus-within`, `data-scrolling`, `data-rtl`, and per-axis `data-can-scroll-*` and `data-at-*-*` attributes if you want to style content around the scroll area.
+
+Steppers add `data-dala-scroll-stepper` on each button, with `data-axis` and `data-edge` describing its position, and `data-visible` for the fade.
+
+## Custom properties
+
+Set these on the root, on an ancestor, or in global CSS. They cascade like any other custom property.
+
+| Property                            | Default        | Description                                   |
+| ----------------------------------- | -------------- | --------------------------------------------- |
+| `--dala-scroll-scrollbar-size`      | `0.625rem`     | Track thickness.                              |
+| `--dala-scroll-scrollbar-inset`     | `0.125rem`     | Track inset from the viewport edge.           |
+| `--dala-scroll-fade-duration`       | `120ms`        | Opacity transition duration.                  |
+| `--dala-scroll-focus-color`         | `currentColor` | Focus outline color for keyboard focus.       |
+| `--dala-scroll-thumb-color`         | `currentColor` | Thumb background color.                       |
+| `--dala-scroll-thumb-background`    | unset          | Thumb background. Falls back to the color.    |
+| `--dala-scroll-thumb-radius`        | `999px`        | Thumb corner radius. Set `0` for square.      |
+| `--dala-scroll-thumb-opacity`       | `0.35`         | Thumb opacity.                                |
+| `--dala-scroll-thumb-opacity-hover` | `0.55`         | Thumb opacity while hovered or dragged.       |
+| `--dala-scroll-stepper-size`        | `1rem`         | Size of the arrow buttons and reserved space. |
+| `--dala-scroll-stepper-background`  | `transparent`  | Background of the arrow buttons.              |
+| `--dala-scroll-stepper-border`      | `0`            | Border shorthand of the arrow buttons.        |
+| `--dala-scroll-stepper-color`       | `currentColor` | Color of the arrow glyphs.                    |
+| `--dala-scroll-corner-color`        | `transparent`  | Corner background when both bars are present. |
+
+## Accessibility
+
+Thumbs are decorative and marked `aria-hidden="true"`; the track carries the accessible value. Keep the thumb visible against the track, especially when you lower `--dala-scroll-thumb-opacity`. In forced-colors mode, DalaScroll overrides the thumb background with `ButtonText` and sets opacity to `1`, so custom gradients and shadows do not hide the control. Reduced-motion preferences disable the opacity fade.
+
+Stepper buttons are native buttons outside the `role="scrollbar"` element, so they keep their own semantics and focus order. Give them a label with `stepperLabels`, and keep them reachable only when the matching axis can scroll.

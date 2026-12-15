@@ -1,0 +1,92 @@
+---
+title: 'Get started with DalaScroll'
+description: 'Render a DalaScroll region in Svelte 5, constrain its size, choose a scrollbar mode, and bind scroll position or metrics to your own UI.'
+---
+
+DalaScroll renders a scroll viewport around the content you pass as a snippet. The root needs a constrained width or height, otherwise the viewport grows with its content and never scrolls. This page runs the demo, adds a first scroll area, and binds scroll state.
+
+<Steps>
+	<Step title="Run the demo">
+		Install dependencies and start the SvelteKit development server:
+
+    	```bash
+    	pnpm install
+    	pnpm dev
+    	```
+
+    	Open `http://localhost:5173` to see the live examples, including the styled thumb section.
+    </Step>
+
+    <Step title="Render a scroll area">
+    	Import the component and give the root a height. The viewport measures its content and exposes scroll state.
+
+    	```svelte
+    	<script lang="ts">
+    		import { DalaScroll } from 'dala-scroll';
+
+    		const items = Array.from({ length: 40 }, (_, index) => ({
+    			id: index,
+    			title: `Row ${index + 1}`
+    		}));
+    	</script>
+
+    	<DalaScroll
+    		orientation="vertical"
+    		scrollbars="custom"
+    		visibility="auto"
+    		viewportProps={{ 'aria-label': 'Activity feed' }}
+    		class="h-80"
+    	>
+    		<ul>
+    			{#each items as item (item.id)}
+    				<li>{item.title}</li>
+    			{/each}
+    		</ul>
+    	</DalaScroll>
+    	```
+
+    	`class` and `style` apply to the root. `viewportClass` and `viewportStyle` apply to the scrolling element. When you give the viewport an accessible name through `viewportProps`, DalaScroll adds `role="region"` unless you pass your own role.
+    </Step>
+
+    <Step title="Bind scroll state">
+    	`scrollTop`, `scrollLeft`, and `metrics` are bindable. Write to `scrollTop` or `scrollLeft` to move the viewport; out-of-range values are clamped to the current limits.
+
+    	```svelte
+    	<script lang="ts">
+    		import { DalaScroll, type DalaScrollMetrics } from 'dala-scroll';
+
+    		let scrollTop = $state(0);
+    		let metrics = $state<DalaScrollMetrics>();
+    	</script>
+
+    	<DalaScroll bind:scrollTop bind:metrics scrollbars="none" class="h-64">
+    		<p>Content</p>
+    	</DalaScroll>
+
+    	<p>Progress: {Math.round((metrics?.progressY ?? 0) * 100)}%</p>
+
+    	<button onclick={() => (scrollTop = 0)}>Back to top</button>
+    	```
+    </Step>
+
+</Steps>
+
+## Choose a scrollbar mode
+
+The `scrollbars` prop controls how scrolling is presented.
+
+| Value    | Behavior                                                                                              |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| `native` | Keeps browser scrollbars. Overlay, layout, and fading behavior are controlled by the OS and browser.  |
+| `custom` | Hides native bars and renders styleable tracks and thumbs with pointer dragging and keyboard control. |
+| `none`   | Hides scrollbars. Wheel, touch, trackpad, and keyboard scrolling still work.                          |
+
+`visibility` applies to custom scrollbars only. Use `auto` to show bars while the root is hovered or scrolling, `always` to keep them visible when the axis can scroll, `hover` for hover only, or `scroll` to show them only while scrolling.
+
+<Note>
+	On platforms with non-interactive overlay scrollbars, which is common in Chromium-based browsers
+	on Linux and Wayland, native bars cannot be dragged with a pointer. Wheel, touch, trackpad,
+	keyboard, and snap still work. Use `custom` when pointer dragging is required.
+</Note>
+
+Continue with [scrollbar modes and keyboard behavior](/behavior) or [style the custom thumb](/styling).

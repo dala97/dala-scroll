@@ -1,0 +1,145 @@
+---
+title: 'DalaScroll component API'
+description: 'Reference DalaScroll props, bindable state, imperative methods, metrics fields, exported types, CSS custom properties, and data attributes.'
+---
+
+The `DalaScroll` component accepts the props below. All props are optional. The package also exports the TypeScript types used by the public surface, so you can type bindings and wrapper components without duplicating shapes.
+
+```ts
+import {
+	DalaScroll,
+	type DalaScrollAxis,
+	type DalaScrollLabels,
+	type DalaScrollMetrics,
+	type DalaScrollOrientation,
+	type DalaScrollProps,
+	type DalaScrollScrollbars,
+	type DalaScrollStepper,
+	type DalaScrollStepperLabels,
+	type DalaScrollVisibility
+} from 'dala-scroll';
+```
+
+## Props
+
+| Prop               | Type                                                            | Default      | Description                                                                          |
+| ------------------ | --------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------ |
+| `children`         | `Snippet`                                                       | none         | Content rendered inside the scroll viewport.                                         |
+| `orientation`      | `'vertical' \| 'horizontal' \| 'both'`                          | `'vertical'` | Axes that can scroll.                                                                |
+| `scrollbars`       | `'native' \| 'custom' \| 'none'`                                | `'native'`   | Native scrollbars, headless custom scrollbars, or hidden scrollbars.                 |
+| `visibility`       | `'auto' \| 'always' \| 'hover' \| 'scroll'`                     | `'auto'`     | When custom scrollbars are visible. Has no effect on native scrollbars.              |
+| `scrollTop`        | `number`                                                        | `undefined`  | Bindable vertical scroll position.                                                   |
+| `scrollLeft`       | `number`                                                        | `undefined`  | Bindable horizontal scroll position.                                                 |
+| `metrics`          | `DalaScrollMetrics`                                             | `undefined`  | Bindable snapshot of sizes, limits, progress, and edge state.                        |
+| `step`             | `number`                                                        | `40`         | Keyboard step in pixels for custom scrollbars.                                       |
+| `minThumbSize`     | `number`                                                        | `24`         | Minimum thumb size in pixels.                                                        |
+| `scrollingTimeout` | `number`                                                        | `800`        | Fallback delay in milliseconds before the scrolling state ends.                      |
+| `focusable`        | `boolean`                                                       | `true`       | Adds `tabindex="0"` to the viewport so keyboard users can reach it.                  |
+| `viewportId`       | `string`                                                        | generated    | ID used by custom scrollbars for `aria-controls`.                                    |
+| `scrollbarLabels`  | `{ vertical?: string; horizontal?: string }`                    | English      | Accessible labels for custom scrollbars.                                             |
+| `stepper`          | `'none' \| 'arrows'`                                            | `'none'`     | Renders arrow buttons at the ends of each custom track.                              |
+| `stepperClass`     | `string`                                                        | none         | Class list applied to each stepper button.                                           |
+| `stepperLabels`    | `{ up?: string; down?: string; left?: string; right?: string }` | English      | Accessible labels for the stepper buttons.                                           |
+| `class`            | `string`                                                        | none         | Class list for the root element.                                                     |
+| `style`            | `string`                                                        | none         | Inline style for the root element.                                                   |
+| `viewportClass`    | `string`                                                        | none         | Class list for the viewport element.                                                 |
+| `viewportStyle`    | `string`                                                        | none         | Inline style for the viewport element.                                               |
+| `scrollbarClass`   | `string`                                                        | none         | Class list applied to each custom scrollbar track.                                   |
+| `thumbClass`       | `string`                                                        | none         | Class list applied to each custom scrollbar thumb.                                   |
+| `cornerClass`      | `string`                                                        | none         | Class list applied to the corner between two custom scrollbars.                      |
+| `rootProps`        | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional root attributes. `class` and `style` are excluded.                        |
+| `viewportProps`    | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional viewport attributes. `id`, `class`, `style`, and `onscroll` are excluded. |
+| `onscroll`         | `(event: Event) => void`                                        | none         | Called after every viewport scroll event.                                            |
+| `onscrollstart`    | `() => void`                                                    | none         | Called when scrolling starts, including programmatic scrolls.                        |
+| `onscrollend`      | `() => void`                                                    | none         | Called when scrolling ends, using the native `scrollend` event when available.       |
+
+When `viewportProps` includes an `aria-label` or `aria-labelledby` and no explicit role, the viewport receives `role="region"`. A `tabindex` in `viewportProps` overrides the `focusable` default.
+
+### Stepper buttons
+
+`stepper="arrows"` draws a native button at each end of every custom track. The buttons move one `step` toward the start or the end of the axis, disable themselves at the edges, and follow the visibility rules of the track they belong to.
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	stepper="arrows"
+	class="h-64"
+	style="--dala-scroll-scrollbar-size: 1.25rem; --dala-scroll-stepper-size: 1.25rem"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+The buttons are rendered outside the `role="scrollbar"` element, so they keep native button semantics and are reachable with the keyboard. Their labels come from `stepperLabels`, and `left` and `right` refer to the visual position, so they swap in RTL layouts.
+
+## Bindable state
+
+`scrollTop` and `scrollLeft` mirror the viewport position and can be written to move it. Out-of-range values are clamped to the current limits. `metrics` is a snapshot that updates from native scroll events.
+
+```svelte
+<script lang="ts">
+	import { DalaScroll, type DalaScrollMetrics } from 'dala-scroll';
+
+	let scrollTop = $state(0);
+	let metrics = $state<DalaScrollMetrics>();
+</script>
+
+<DalaScroll bind:scrollTop bind:metrics scrollbars="none" class="h-64">
+	<p>Content</p>
+</DalaScroll>
+
+<p>Progress: {Math.round((metrics?.progressY ?? 0) * 100)}%</p>
+```
+
+### Metrics fields
+
+| Field                                      | Description                                                  |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `scrollTop`, `scrollLeft`                  | Current position. `scrollLeft` is negative in RTL.           |
+| `maxScrollTop`, `maxScrollLeft`            | Scroll ranges.                                               |
+| `viewportWidth`, `viewportHeight`          | Measured viewport size.                                      |
+| `contentWidth`, `contentHeight`            | Measured content size from `scrollWidth` and `scrollHeight`. |
+| `progressX`, `progressY`                   | Normalized progress from `0` at the start to `1` at the end. |
+| `atStartX`, `atEndX`, `atStartY`, `atEndY` | Edge state.                                                  |
+| `canScrollX`, `canScrollY`                 | Whether an axis can scroll.                                  |
+| `rtl`                                      | Whether the viewport uses right-to-left direction.           |
+
+## Methods
+
+Bind the component instance to call methods from your own controls.
+
+| Method                 | Description                                                   |
+| ---------------------- | ------------------------------------------------------------- |
+| `scrollTo(options)`    | Calls the native `scrollTo` with `ScrollToOptions`.           |
+| `scrollTo(top, left?)` | Moves to an absolute position.                                |
+| `scrollBy(options)`    | Calls the native `scrollBy` with `ScrollToOptions`.           |
+| `scrollBy(top, left?)` | Moves by a relative amount.                                   |
+| `scrollToStart(axis?)` | Moves to the start of an axis. Defaults to the primary axis.  |
+| `scrollToEnd(axis?)`   | Moves to the end of an axis. Handles negative RTL positions.  |
+| `getViewport()`        | Returns the viewport element, or `undefined` before mounting. |
+| `getMetrics()`         | Returns the latest `DalaScrollMetrics` snapshot.              |
+
+Use `'x'` or `'y'` as the axis argument. When you omit it, the primary axis is `'y'` for vertical and two-axis layouts and `'x'` for horizontal layouts.
+
+```svelte
+<script lang="ts">
+	import { DalaScroll } from 'dala-scroll';
+
+	type ScrollApi = {
+		scrollToEnd(axis?: 'x' | 'y'): void;
+	};
+
+	let scroll = $state<ScrollApi>();
+</script>
+
+<DalaScroll bind:this={scroll} class="h-64">
+	<p>Content</p>
+</DalaScroll>
+
+<button onclick={() => scroll?.scrollToEnd('y')}>Go to end</button>
+```
+
+## Styling hooks
+
+The root exposes `--dala-scroll-progress-x`, `--dala-scroll-progress-y`, `--dala-scroll-x`, and `--dala-scroll-y`. Custom scrollbars expose data attributes including `data-dala-scroll-scrollbar`, `data-dala-scroll-thumb`, `data-visible`, `data-scrollable`, `data-dragging`, and `data-orientation`. See [Style the custom scrollbar thumb](/styling) for the full list of custom properties and examples.

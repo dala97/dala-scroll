@@ -1,0 +1,47 @@
+{
+	"skills": {
+		"docs-writer": {
+			"commit": "592d4420baec017305f41c5301156e20a9163a49",
+			"computedHash": "2e6f2b0454a2b0365d4facab641ecddc4cfeb93129e21c57564be3722fd023d7",
+			"skillPath": ".gemini/skills/docs-writer/SKILL.md",
+			"source": "google-gemini/gemini-cli",
+			"sourceType": "github"
+		},
+		"mintlify": {
+			"commit": "9e3997f21cfb850efa608997715c649afd86c3eb",
+			"computedHash": "f853c23570d265fefb957ab86bbc7a727e032483dfe38b9159bd1c7e4949fe91",
+			"skillPath": "agent-context/context/skills/mintlify/SKILL.md",
+			"source": "mintlify/docs",
+			"sourceType": "github"
+		},
+		"svelte-code-writer": {
+			"commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+			"computedHash": "8eccb2e23091d482aeaca1c95db6c5aa34d055ac2d0c9797efbbecbe5a8e4fd0",
+			"skillPath": "tools/skills/svelte-code-writer/SKILL.md",
+			"source": "sveltejs/ai-tools",
+			"sourceType": "github"
+		},
+		"svelte-core-bestpractices": {
+			"commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+			"computedHash": "32070b91f54f92dba3f6e1739d82bf944c14e7a4a75cfe609a59bf1117c34338",
+			"skillPath": "tools/skills/svelte-core-bestpractices/SKILL.md",
+			"source": "sveltejs/ai-tools",
+			"sourceType": "github"
+		},
+		"svelte-mcp-feedback": {
+			"commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+			"computedHash": "f2b1f2873f394611c8c39567e982523c6dbf9a018125f92a3fb501eeca027248",
+			"skillPath": "tools/skills/svelte-mcp-feedback/SKILL.md",
+			"source": "sveltejs/ai-tools",
+			"sourceType": "github"
+		},
+		"tailwind-4-docs": {
+			"commit": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
+			"computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",
+			"skillPath": "skills/tailwind-4-docs/SKILL.md",
+			"source": "Lombiq/Tailwind-Agent-Skills",
+			"sourceType": "github"
+		}
+	},
+	"version": 2
+}

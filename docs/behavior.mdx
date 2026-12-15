@@ -1,0 +1,64 @@
+---
+title: 'Scrollbar modes, keyboard, and RTL behavior'
+description: 'Compare DalaScroll native, custom, and hidden scrollbars, and learn how keyboard control, right-to-left layouts, and smooth scrolling behave.'
+---
+
+DalaScroll keeps the browser's scroll container and changes how scrolling is presented. The scrollbar mode decides whether the browser draws bars, DalaScroll draws them, or neither does. Keyboard, pointer, and right-to-left behavior follow from that choice.
+
+## Scrollbar modes
+
+### Native
+
+`native` keeps the browser scrollbars and draws nothing over the viewport. Whether the bars overlay content, reserve layout space, or fade while idle is controlled by the OS and browser. On platforms with non-interactive overlay bars, the bar is only an indicator: wheel, touch, trackpad, keyboard, and snap still work, but the bar cannot be dragged with a pointer.
+
+For classic, always-visible bars in Chromium-based browsers, style the viewport through `viewportClass`:
+
+```svelte
+<DalaScroll scrollbars="native" viewportClass="classic-scrollbars" class="h-64">
+	<p>Content</p>
+</DalaScroll>
+
+<style>
+	.classic-scrollbars::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+</style>
+```
+
+This pseudo-element is not supported in Firefox, so use `custom` when drag behavior must be consistent across browsers.
+
+### Custom
+
+`custom` hides native bars and renders a track and thumb for each enabled axis. Tracks are `role="scrollbar"` elements with `aria-controls`, `aria-orientation`, `aria-valuenow`, and `aria-disabled`. A bar whose axis cannot scroll is marked `aria-disabled="true"` and removed from the tab order.
+
+### None
+
+`none` hides scrollbars while keeping wheel, touch, trackpad, and keyboard scrolling. Use it when your own controls drive the scroll area.
+
+## Keyboard
+
+The viewport is focusable by default. Pass `focusable={false}` when your design provides another way to reach the content.
+
+Custom scrollbars support these keys on both axes:
+
+| Key                        | Action                                            |
+| -------------------------- | ------------------------------------------------- |
+| `ArrowUp` / `ArrowDown`    | Move by `step` on the vertical axis.              |
+| `ArrowLeft` / `ArrowRight` | Move on the horizontal axis, following direction. |
+| `PageUp` / `PageDown`      | Move by 90% of the viewport.                      |
+| `Home` / `End`             | Jump to the start or end edge.                    |
+
+In right-to-left layouts, `ArrowLeft` advances toward the end and `ArrowRight` moves back toward the start. `PageDown` advances toward the end. `Home` and `End` always jump to the start and end edges regardless of direction.
+
+## Right-to-left layouts
+
+DalaScroll reads the computed `direction` of the viewport. `scrollLeft` keeps the browser's native value, which is negative in RTL, and `progressX` stays direction-neutral from `0` at the start to `1` at the end. When you pass raw positions through `scrollTo` or `scrollBy`, use the browser's RTL values. `scrollToStart` and `scrollToEnd` handle the sign for you.
+
+Pointer dragging and track clicks respect direction: dragging the horizontal thumb left increases progress, and clicking the left side of the track moves toward the end.
+
+## Smooth scrolling
+
+`scrollTo` and `scrollBy` forward `behavior: 'smooth'` to the browser. During the animation, `scrollTop`, `scrollLeft`, and `metrics` update from native scroll events. `scrollToStart` and `scrollToEnd` are instant, so you can compose them with `scrollTo` when you need an animated jump.
+
+`onscrollend` uses the native `scrollend` event when the browser supports it. `scrollingTimeout` is the fallback used when that event is unavailable.

@@ -1,0 +1,30 @@
+{
+	"$schema": "https://mintlify.com/docs.json",
+	"theme": "mint",
+	"version": 2,
+	"name": "DalaScroll",
+	"description": "A headless scroll area for Svelte 5 with bindable scroll state, native behavior, and styleable custom scrollbars.",
+	"colors": {
+		"primary": "#0d9488",
+		"light": "#5eead4"
+	},
+	"icons": {
+		"library": "lucide"
+	},
+	"navigation": {
+		"groups": [
+			{
+				"group": "Getting started",
+				"pages": ["index", "quickstart"]
+			},
+			{
+				"group": "Guides",
+				"pages": ["styling", "behavior"]
+			},
+			{
+				"group": "Reference",
+				"pages": ["api"]
+			}
+		]
+	}
+}
