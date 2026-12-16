@@ -11,6 +11,7 @@ node_modules
 AGENTS.md
 /.svelte-kit
 /build
+/dist
 /docs/notes.md
 /docs/notes1.md
 # OS

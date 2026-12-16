@@ -9,6 +9,24 @@ The primitive keeps native scrolling, native keyboard behavior, and browser
 scroll anchoring. Custom scrollbars add pointer dragging and keyboard control
 without replacing the scroll container.
 
+## Installation
+
+```sh
+pnpm add dala-scroll
+```
+
+For a local build, first generate the distributable files:
+
+```sh
+pnpm install
+pnpm build
+```
+
+The library build uses `@sveltejs/package` and writes the publishable files to
+`dist/`. Use `pnpm build:demo` to build the demo SvelteKit app instead. `pnpm
+pack` runs the library build automatically and creates a tarball that can be
+installed with `pnpm add ./dala-scroll-<version>.tgz`.
+
 ## Quick start
 
 Import the component and give the root a constrained size. Without a height or
@@ -568,7 +586,10 @@ pnpm dev
 pnpm check
 pnpm test
 pnpm lint
+pnpm build
 ```
+
+`pnpm build` packages the library into `dist/`; use `pnpm build:demo` for the demo app production build.
 
 ## Documentation site
 
