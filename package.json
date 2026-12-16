@@ -1,6 +1,6 @@
 {
 	"name": "dala-scroll",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "A headless, accessible, and customizable scroll primitive for Svelte 5",
 	"license": "MIT",
 	"repository": {
@@ -15,6 +15,7 @@
 			"types": "./dist/index.d.ts",
 			"svelte": "./dist/index.js"
 		},
+		"./presets/*": "./dist/presets/*",
 		"./package.json": "./package.json"
 	},
 	"files": [
@@ -23,9 +24,12 @@
 		"dist/DalaScroll.svelte",
 		"dist/DalaScroll.svelte.d.ts",
 		"dist/types.js",
-		"dist/types.d.ts"
+		"dist/types.d.ts",
+		"dist/presets"
 	],
-	"sideEffects": false,
+	"sideEffects": [
+		"**/*.css"
+	],
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"

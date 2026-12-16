@@ -223,6 +223,84 @@ the Web Animations API, or Svelte transitions on your own bar markup. Visibility
 is exposed through `data-visible`, `data-dragging`, and `data-orientation`, so
 animations can target state changes without a mounting/unmounting cycle.
 
+## Presets
+
+Presets are opt-in stylesheets published under the `dala-scroll/presets/*`
+subpath. Import the stylesheet and add its class to the DalaScroll root. Presets
+style custom scrollbars, so use `scrollbars="custom"`; `visibility="always"`
+keeps the full effect visible while idle.
+
+```svelte
+<script lang="ts">
+	import { DalaScroll } from 'dala-scroll';
+	import 'dala-scroll/presets/dust.css';
+</script>
+
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-dust h-64"
+	style="--dala-scroll-dust-color: #f0abfc"
+	viewportProps={{ 'aria-label': 'Activity feed' }}
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+### Dust preset
+
+`dala-scroll/presets/dust.css` adds translucent glass tracks and thumbs with
+glowing dust fragments drifting along each axis. Hovering or dragging a thumb
+increases the glow. The animation pauses when `prefers-reduced-motion: reduce`
+is active, and the forced-colors fallback keeps the default system thumb.
+
+Set these variables on the root, an ancestor, or in global CSS:
+
+| Property                                 | Default    | Description                                            |
+| ---------------------------------------- | ---------- | ------------------------------------------------------ |
+| `--dala-scroll-dust-color`               | `#7de8ff`  | Fragment tint and glow color. Derived tones follow it. |
+| `--dala-scroll-dust-highlight-color`     | color-mix  | Bright fragment, border, and sheen color.              |
+| `--dala-scroll-dust-deep-color`          | color-mix  | Darker fragment color used in the thumb gradient.      |
+| `--dala-scroll-dust-opacity`             | `0.72`     | Opacity of the track dust layers.                      |
+| `--dala-scroll-dust-speed`               | `9s`       | Base dust drift cycle.                                 |
+| `--dala-scroll-dust-grain`               | `52px`     | Repeat size of the dust pattern.                       |
+| `--dala-scroll-dust-fleck-size`          | `1.2px`    | Radius of each dust fragment.                          |
+| `--dala-scroll-dust-glow-size`           | `14px`     | Thumb glow blur radius.                                |
+| `--dala-scroll-dust-blur`                | `6px`      | Backdrop blur radius of tracks and thumbs.             |
+| `--dala-scroll-dust-thickness`           | `0.875rem` | Track thickness.                                       |
+| `--dala-scroll-dust-inset`               | `0.25rem`  | Track inset from the viewport edge.                    |
+| `--dala-scroll-dust-radius`              | `999px`    | Shared fallback radius for the track and thumb.        |
+| `--dala-scroll-dust-track-radius`        | shared     | Track corner radius. Overrides the shared radius.      |
+| `--dala-scroll-dust-thumb-radius`        | shared     | Thumb corner radius. Overrides the shared radius.      |
+| `--dala-scroll-dust-thumb-opacity`       | `0.78`     | Thumb opacity.                                         |
+| `--dala-scroll-dust-thumb-opacity-hover` | `0.96`     | Thumb opacity while hovered or dragged.                |
+
+Set `--dala-scroll-dust-radius: 0` to remove the rounding from both the track
+and the thumb. Use `--dala-scroll-dust-track-radius` and
+`--dala-scroll-dust-thumb-radius` when only one needs a different radius:
+
+```svelte
+<!-- Square track with softly rounded thumb -->
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-dust h-64"
+	style="--dala-scroll-dust-track-radius: 0; --dala-scroll-dust-thumb-radius: 3px"
+>
+	<p>Content</p>
+</DalaScroll>
+
+<!-- No rounding anywhere -->
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-dust h-64"
+	style="--dala-scroll-dust-radius: 0"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
 ## Styling
 
 The root exposes data attributes and CSS custom properties so you can style by
@@ -538,11 +616,12 @@ carries the accessible value. Set `scrollbarLabels` to localize the default
 labels. Give the viewport an accessible name with `viewportProps`, for example
 `{ 'aria-label': 'Results' }`, when the content forms a distinct region.
 
-Custom scrollbars show a visible focus outline for keyboard users. The viewport
-draws an inset focus ring so the root's `overflow: hidden` cannot clip it. The
-outline color comes from `--dala-scroll-focus-color`, and forced-colors mode
-switches the thumb and outline to system colors. Reduced-motion preferences
-disable the opacity fade.
+Custom scrollbars show a visible focus outline for keyboard users. Pointer
+drags focus the track without showing the ring, and the next key press restores
+it. The viewport draws an inset focus ring so the root's `overflow: hidden`
+cannot clip it. The outline color comes from `--dala-scroll-focus-color`, and
+forced-colors mode switches the thumb and outline to system colors.
+Reduced-motion preferences disable the opacity fade.
 
 ## Right-to-left support
 

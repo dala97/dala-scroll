@@ -471,6 +471,39 @@ describe('DalaScroll.svelte', () => {
 		expect(component.getMetrics().scrollLeft).toBe(0);
 	});
 
+	it('shows a focus ring on the scrollbar for keyboard focus but not pointer focus', async () => {
+		const { container, component } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'vertical');
+
+		await expect.poll(() => component.getMetrics().canScrollY).toBe(true);
+
+		const trackRect = scrollbar.getBoundingClientRect();
+
+		await userEvent.pointer({
+			target: scrollbar,
+			coords: { x: trackRect.width / 2, y: trackRect.height * 0.75 },
+			keys: '[MouseLeft]'
+		});
+		flushSync();
+
+		expect(document.activeElement).toBe(scrollbar);
+		expect(getComputedStyle(scrollbar).outlineStyle).toBe('none');
+
+		scrollbar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		flushSync();
+
+		const style = getComputedStyle(scrollbar);
+		expect(style.outlineStyle).toBe('solid');
+		expect(style.outlineWidth).toBe('2px');
+	});
+
 	it('shows a focus ring on the viewport', async () => {
 		const { container } = await renderScroll({
 			children: content(),

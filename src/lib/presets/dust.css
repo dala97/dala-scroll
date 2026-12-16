@@ -1,0 +1,278 @@
+/*
+ * Dust preset for DalaScroll custom scrollbars.
+ * Usage: import 'dala-scroll/presets/dust.css' and add the
+ * `dala-scroll-preset-dust` class to the DalaScroll root.
+ */
+
+.dala-scroll-preset-dust {
+	--_dust-color: var(--dala-scroll-dust-color, #7de8ff);
+	--_dust-highlight: var(
+		--dala-scroll-dust-highlight-color,
+		color-mix(in oklab, var(--_dust-color) 55%, white)
+	);
+	--_dust-deep: var(
+		--dala-scroll-dust-deep-color,
+		color-mix(in oklab, var(--_dust-color) 45%, black)
+	);
+	--_dust-opacity: var(--dala-scroll-dust-opacity, 0.72);
+	--_dust-speed: var(--dala-scroll-dust-speed, 9s);
+	--_dust-grain: var(--dala-scroll-dust-grain, 52px);
+	--_dust-fleck: var(--dala-scroll-dust-fleck-size, 1.2px);
+	--_dust-glow-size: var(--dala-scroll-dust-glow-size, 14px);
+	--_dust-blur: var(--dala-scroll-dust-blur, 6px);
+	--_dust-thumb-opacity: var(--dala-scroll-dust-thumb-opacity, 0.78);
+	--_dust-thumb-opacity-hover: var(--dala-scroll-dust-thumb-opacity-hover, 0.96);
+	--_dust-radius: var(--dala-scroll-dust-radius, 999px);
+	--_dust-track-radius: var(--dala-scroll-dust-track-radius, var(--_dust-radius));
+	--_dust-thumb-radius: var(--dala-scroll-dust-thumb-radius, var(--_dust-radius));
+
+	--dala-scroll-scrollbar-size: var(--dala-scroll-dust-thickness, 0.875rem);
+	--dala-scroll-scrollbar-inset: var(--dala-scroll-dust-inset, 0.25rem);
+	--dala-scroll-thumb-radius: var(--_dust-thumb-radius);
+	--dala-scroll-thumb-color: var(--_dust-color);
+	--dala-scroll-thumb-background: linear-gradient(
+		135deg,
+		color-mix(in oklab, var(--_dust-highlight) 58%, transparent),
+		color-mix(in oklab, var(--_dust-color) 38%, transparent) 46%,
+		color-mix(in oklab, var(--_dust-deep) 34%, transparent)
+	);
+	--dala-scroll-thumb-opacity: var(--_dust-thumb-opacity);
+	--dala-scroll-thumb-opacity-hover: var(--_dust-thumb-opacity-hover);
+	--dala-scroll-focus-color: var(--_dust-highlight);
+	--dala-scroll-corner-color: transparent;
+	--dala-scroll-stepper-color: var(--_dust-highlight);
+	--dala-scroll-stepper-background: color-mix(in oklab, var(--_dust-color) 12%, transparent);
+	--dala-scroll-stepper-border: 1px solid color-mix(in oklab, var(--_dust-color) 32%, transparent);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar {
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: var(--_dust-track-radius);
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--_dust-color) 14%, transparent),
+		color-mix(in oklab, var(--_dust-color) 5%, transparent)
+	);
+	box-shadow:
+		inset 0 0 0 1px color-mix(in oklab, var(--_dust-color) 26%, transparent),
+		inset 0 0 12px color-mix(in oklab, var(--_dust-color) 12%, transparent);
+	backdrop-filter: blur(var(--_dust-blur));
+	-webkit-backdrop-filter: blur(var(--_dust-blur));
+}
+
+.dala-scroll.dala-scroll-preset-dust .dala-scroll__scrollbar:focus-visible {
+	border-radius: var(--_dust-track-radius);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal'] {
+	background: linear-gradient(
+		90deg,
+		color-mix(in oklab, var(--_dust-color) 14%, transparent),
+		color-mix(in oklab, var(--_dust-color) 5%, transparent)
+	);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar::before,
+.dala-scroll-preset-dust .dala-scroll__scrollbar::after {
+	content: '';
+	position: absolute;
+	inset: calc(var(--_dust-grain) * -1);
+	pointer-events: none;
+	background-repeat: repeat;
+	background-size: var(--_dust-grain) var(--_dust-grain);
+	animation-duration: var(--_dust-speed);
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+	will-change: transform;
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar::before {
+	background-image:
+		radial-gradient(
+			circle,
+			var(--_dust-highlight) 0 var(--_dust-fleck),
+			transparent calc(var(--_dust-fleck) + 0.7px)
+		),
+		radial-gradient(
+			circle,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.85),
+			transparent calc(var(--_dust-fleck) + 0.5px)
+		),
+		radial-gradient(
+			circle,
+			var(--_dust-deep) 0 calc(var(--_dust-fleck) * 1.05),
+			transparent calc(var(--_dust-fleck) + 0.8px)
+		);
+	background-position:
+		0 0,
+		calc(var(--_dust-grain) * 0.37) calc(var(--_dust-grain) * 0.61),
+		calc(var(--_dust-grain) * 0.71) calc(var(--_dust-grain) * 0.23);
+	opacity: var(--_dust-opacity);
+	animation-name: dala-scroll-dust-flow-y;
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar::after {
+	background-image:
+		radial-gradient(
+			circle,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.7),
+			transparent calc(var(--_dust-fleck) + 0.45px)
+		),
+		radial-gradient(
+			circle,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.55),
+			transparent calc(var(--_dust-fleck) + 0.35px)
+		);
+	background-position:
+		calc(var(--_dust-grain) * 0.18) calc(var(--_dust-grain) * 0.12),
+		calc(var(--_dust-grain) * 0.62) calc(var(--_dust-grain) * 0.48);
+	opacity: calc(var(--_dust-opacity) * 0.65);
+	animation-name: dala-scroll-dust-flow-y;
+	animation-direction: reverse;
+	animation-duration: calc(var(--_dust-speed) * 1.6);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal']::before,
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal']::after {
+	animation-name: dala-scroll-dust-flow-x;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb {
+	overflow: hidden;
+	isolation: isolate;
+	border: 1px solid color-mix(in oklab, var(--_dust-highlight) 55%, transparent);
+	box-shadow:
+		0 0 var(--_dust-glow-size) color-mix(in oklab, var(--_dust-color) 62%, transparent),
+		0 0 calc(var(--_dust-glow-size) * 0.45) var(--_dust-highlight),
+		inset 0 0 calc(var(--_dust-glow-size) * 0.6)
+			color-mix(in oklab, var(--_dust-highlight) 38%, transparent);
+	backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
+	-webkit-backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb::before {
+	content: '';
+	position: absolute;
+	inset: calc(var(--_dust-grain) * -1);
+	pointer-events: none;
+	background-image:
+		radial-gradient(
+			circle,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.85),
+			transparent calc(var(--_dust-fleck) + 0.5px)
+		),
+		radial-gradient(
+			circle,
+			white 0 calc(var(--_dust-fleck) * 0.55),
+			transparent calc(var(--_dust-fleck) + 0.35px)
+		),
+		radial-gradient(
+			circle,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 1.05),
+			transparent calc(var(--_dust-fleck) + 0.7px)
+		);
+	background-repeat: repeat;
+	background-size: var(--_dust-grain) var(--_dust-grain);
+	background-position:
+		calc(var(--_dust-grain) * 0.22) calc(var(--_dust-grain) * 0.17),
+		calc(var(--_dust-grain) * 0.64) calc(var(--_dust-grain) * 0.72),
+		calc(var(--_dust-grain) * 0.85) calc(var(--_dust-grain) * 0.35);
+	opacity: 0.85;
+	mix-blend-mode: screen;
+	animation: dala-scroll-dust-flow-y calc(var(--_dust-speed) * 0.6) linear infinite;
+	will-change: transform;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb[data-orientation='horizontal']::before {
+	animation-name: dala-scroll-dust-flow-x;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb::after {
+	content: '';
+	position: absolute;
+	inset: -60% -30%;
+	pointer-events: none;
+	background: linear-gradient(
+		115deg,
+		transparent 40%,
+		color-mix(in oklab, var(--_dust-highlight) 75%, transparent) 50%,
+		transparent 60%
+	);
+	opacity: 0.55;
+	mix-blend-mode: screen;
+	animation: dala-scroll-dust-sheen calc(var(--_dust-speed) * 1.5) ease-in-out infinite;
+	will-change: transform;
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar:hover .dala-scroll__thumb,
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-dragging='true'] .dala-scroll__thumb {
+	border-color: color-mix(in oklab, var(--_dust-highlight) 85%, transparent);
+	box-shadow:
+		0 0 calc(var(--_dust-glow-size) * 1.35) color-mix(in oklab, var(--_dust-color) 78%, transparent),
+		0 0 calc(var(--_dust-glow-size) * 0.65) var(--_dust-highlight),
+		inset 0 0 calc(var(--_dust-glow-size) * 0.75)
+			color-mix(in oklab, var(--_dust-highlight) 50%, transparent);
+}
+
+@keyframes dala-scroll-dust-flow-y {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+
+	to {
+		transform: translate3d(0, calc(var(--_dust-grain) * -1), 0);
+	}
+}
+
+@keyframes dala-scroll-dust-flow-x {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+
+	to {
+		transform: translate3d(calc(var(--_dust-grain) * -1), 0, 0);
+	}
+}
+
+@keyframes dala-scroll-dust-sheen {
+	0%,
+	100% {
+		transform: translate3d(-35%, -35%, 0);
+	}
+
+	50% {
+		transform: translate3d(35%, 35%, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dala-scroll-preset-dust .dala-scroll__scrollbar::before,
+	.dala-scroll-preset-dust .dala-scroll__scrollbar::after,
+	.dala-scroll-preset-dust .dala-scroll__thumb::before,
+	.dala-scroll-preset-dust .dala-scroll__thumb::after {
+		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.dala-scroll-preset-dust .dala-scroll__scrollbar {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: none;
+	}
+
+	.dala-scroll-preset-dust .dala-scroll__scrollbar::before,
+	.dala-scroll-preset-dust .dala-scroll__scrollbar::after,
+	.dala-scroll-preset-dust .dala-scroll__thumb::before,
+	.dala-scroll-preset-dust .dala-scroll__thumb::after {
+		display: none;
+	}
+
+	.dala-scroll-preset-dust .dala-scroll__thumb {
+		border-color: ButtonText;
+		box-shadow: none;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}

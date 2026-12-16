@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/presets/dust.css';
 	import {
 		DalaScroll,
 		type DalaScrollAxis,
@@ -425,6 +426,28 @@
 	let thumbColor = $state('#d4d4d4');
 	let playgroundActive = $state<'radius' | 'thickness' | 'opacity' | null>(null);
 
+	let dustColor = $state('#7de8ff');
+	let dustSpeed = $state(9);
+	let dustGrain = $state(52);
+
+	let dustStyle = $derived(
+		`--dala-scroll-dust-color: ${dustColor}; --dala-scroll-dust-speed: ${dustSpeed}s; --dala-scroll-dust-grain: ${dustGrain}px`
+	);
+
+	let dustSnippet = $derived(`<script lang="ts">
+	import { DalaScroll } from 'dala-scroll';
+	import 'dala-scroll/presets/dust.css';
+\x3C/script>
+
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-dust h-64"
+	style="${dustStyle}"
+>
+	<p>Content</p>
+</DalaScroll>`);
+
 	let verticalProgress = $derived(Math.round((verticalMetrics?.progressY ?? 0) * 100));
 	let horizontalProgress = $derived(Math.round((horizontalMetrics?.progressX ?? 0) * 100));
 	let bothProgressY = $derived(Math.round((bothMetrics?.progressY ?? 0) * 100));
@@ -524,6 +547,9 @@
 			<nav aria-label="On this page" class="flex flex-wrap gap-x-5 gap-y-2 text-xs">
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#examples">
 					Examples
+				</a>
+				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#dust-preset">
+					Dust preset
 				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#thumb-styles">
 					Thumb styles
@@ -893,6 +919,99 @@
 							Smooth to end
 						</button>
 					</div>
+				</div>
+			</article>
+		</section>
+
+		<section id="dust-preset" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
+			<div class="flex flex-col gap-1">
+				<h2 class="text-lg font-medium">Dust preset</h2>
+				<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
+					An optional granular theme with translucent glass tracks and drifting dust fragments.
+					Import the stylesheet, add <code class="text-neutral-200">dala-scroll-preset-dust</code>
+					to the root, and recolor the fragments with
+					<code class="text-neutral-200">--dala-scroll-dust-color</code>.
+				</p>
+			</div>
+
+			<article
+				class="grid grid-cols-1 gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+			>
+				<div class="flex flex-col gap-5">
+					<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+						<span>Fragment color</span>
+						<span class="flex items-center gap-2">
+							<span class="font-mono text-neutral-200">{dustColor}</span>
+							<input
+								type="color"
+								bind:value={dustColor}
+								class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+							/>
+						</span>
+					</label>
+
+					<label class="flex flex-col gap-1.5 text-xs">
+						<span class="flex items-center justify-between text-neutral-400">
+							<span>Drift duration</span>
+							<span class="font-mono text-neutral-200">{dustSpeed}s</span>
+						</span>
+						<input
+							type="range"
+							min="3"
+							max="18"
+							step="1"
+							bind:value={dustSpeed}
+							class="accent-teal-400"
+						/>
+					</label>
+
+					<label class="flex flex-col gap-1.5 text-xs">
+						<span class="flex items-center justify-between text-neutral-400">
+							<span>Grain spacing</span>
+							<span class="font-mono text-neutral-200">{dustGrain}px</span>
+						</span>
+						<input
+							type="range"
+							min="28"
+							max="96"
+							step="2"
+							bind:value={dustGrain}
+							class="accent-teal-400"
+						/>
+					</label>
+
+					<pre
+						class="min-w-0 overflow-x-auto bg-neutral-950 p-4 text-[0.7rem] leading-relaxed text-neutral-300"><code
+							>{dustSnippet}</code
+						></pre>
+				</div>
+
+				<div
+					class="flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4"
+				>
+					<p class="text-xs text-neutral-400">
+						Scroll in either direction, or drag a bar. Fragments drift along each axis and glow
+						stronger while hovered or dragged.
+					</p>
+
+					<DalaScroll
+						orientation="both"
+						scrollbars="custom"
+						visibility="always"
+						scrollbarLabels={{ vertical: 'Dust preset rows', horizontal: 'Dust preset columns' }}
+						class="dala-scroll-preset-dust h-72 rounded-xl border border-neutral-800 bg-neutral-950"
+						viewportClass="p-3"
+						style={dustStyle}
+					>
+						<div class="grid w-max grid-cols-5 gap-2">
+							{#each cells as cell (cell.id)}
+								<div class="w-32 rounded-lg bg-neutral-900 p-3">
+									<p class="text-sm font-medium">{cell.title}</p>
+									<p class="text-xs text-neutral-400">{cell.description}</p>
+								</div>
+							{/each}
+						</div>
+					</DalaScroll>
 				</div>
 			</article>
 		</section>

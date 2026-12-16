@@ -398,6 +398,7 @@
 		};
 		dragging = axis;
 
+		element.dataset.pointerFocus = 'true';
 		element.focus({ preventScroll: true });
 		element.setPointerCapture(event.pointerId);
 		event.preventDefault();
@@ -438,7 +439,15 @@
 		dragging = null;
 	}
 
+	function handleScrollbarBlur(event: FocusEvent): void {
+		const element = event.currentTarget as HTMLDivElement;
+		if (element.dataset.pointerFocus) delete element.dataset.pointerFocus;
+	}
+
 	function handleScrollbarKeydown(event: KeyboardEvent, axis: DalaScrollAxis): void {
+		const element = event.currentTarget as HTMLDivElement;
+		if (element.dataset.pointerFocus) delete element.dataset.pointerFocus;
+
 		const max = axis === 'y' ? maxScrollTop : maxScrollLeft;
 		if (max <= 0) return;
 
@@ -763,6 +772,7 @@
 				onpointercancel={(event) => handleScrollbarPointerEnd(event, 'y')}
 				onlostpointercapture={(event) => handleScrollbarLostPointerCapture(event, 'y')}
 				onkeydown={(event) => handleScrollbarKeydown(event, 'y')}
+				onblur={handleScrollbarBlur}
 			>
 				<div
 					class="dala-scroll__thumb {thumbClass ?? ''}"
@@ -801,6 +811,7 @@
 				onpointercancel={(event) => handleScrollbarPointerEnd(event, 'x')}
 				onlostpointercapture={(event) => handleScrollbarLostPointerCapture(event, 'x')}
 				onkeydown={(event) => handleScrollbarKeydown(event, 'x')}
+				onblur={handleScrollbarBlur}
 			>
 				<div
 					class="dala-scroll__thumb {thumbClass ?? ''}"
@@ -948,9 +959,16 @@
 	}
 
 	.dala-scroll__scrollbar:focus-visible {
+		border-radius: var(--dala-scroll-thumb-radius, 999px);
+	}
+
+	.dala-scroll__scrollbar:focus-visible:not([data-pointer-focus='true']) {
 		outline: 2px solid var(--dala-scroll-focus-color, currentColor);
 		outline-offset: 2px;
-		border-radius: var(--dala-scroll-thumb-radius, 999px);
+	}
+
+	.dala-scroll__scrollbar:focus-visible[data-pointer-focus='true'] {
+		outline: none;
 	}
 
 	.dala-scroll__scrollbar[data-orientation='vertical'] {
