@@ -17,7 +17,12 @@
 	--_dust-opacity: var(--dala-scroll-dust-opacity, 0.72);
 	--_dust-speed: var(--dala-scroll-dust-speed, 9s);
 	--_dust-grain: var(--dala-scroll-dust-grain, 52px);
-	--_dust-fleck: var(--dala-scroll-dust-fleck-size, 1.2px);
+	--_dust-thickness: var(--dala-scroll-dust-thickness, 0.875rem);
+	--_dust-inner: calc(var(--_dust-thickness) - 2px);
+	--_dust-fleck: min(
+		var(--dala-scroll-dust-fleck-size, 1.2px),
+		calc(var(--_dust-thickness) * 0.18)
+	);
 	--_dust-glow-size: var(--dala-scroll-dust-glow-size, 14px);
 	--_dust-blur: var(--dala-scroll-dust-blur, 6px);
 	--_dust-thumb-opacity: var(--dala-scroll-dust-thumb-opacity, 0.78);
@@ -26,7 +31,7 @@
 	--_dust-track-radius: var(--dala-scroll-dust-track-radius, var(--_dust-radius));
 	--_dust-thumb-radius: var(--dala-scroll-dust-thumb-radius, var(--_dust-radius));
 
-	--dala-scroll-scrollbar-size: var(--dala-scroll-dust-thickness, 0.875rem);
+	--dala-scroll-scrollbar-size: var(--_dust-thickness);
 	--dala-scroll-scrollbar-inset: var(--dala-scroll-dust-inset, 0.25rem);
 	--dala-scroll-thumb-radius: var(--_dust-thumb-radius);
 	--dala-scroll-thumb-color: var(--_dust-color);
@@ -73,6 +78,29 @@
 	);
 }
 
+/* Removes the track rail and its dust layers while keeping the thumb. */
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-track .dala-scroll__scrollbar {
+	overflow: visible;
+	border-radius: var(--_dust-track-radius);
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-track .dala-scroll__scrollbar::before,
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-track .dala-scroll__scrollbar::after {
+	display: none;
+}
+
+/* Hides the floating dust particles on both the track and the thumb. */
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__scrollbar::before,
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__scrollbar::after,
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__thumb::before {
+	content: none;
+	display: none;
+}
+
 .dala-scroll-preset-dust .dala-scroll__scrollbar::before,
 .dala-scroll-preset-dust .dala-scroll__scrollbar::after {
 	content: '';
@@ -92,24 +120,32 @@
 		radial-gradient(
 			circle,
 			var(--_dust-highlight) 0 var(--_dust-fleck),
-			transparent calc(var(--_dust-fleck) + 0.7px)
+			transparent calc(var(--_dust-fleck) * 1.58)
 		),
 		radial-gradient(
 			circle,
 			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.85),
-			transparent calc(var(--_dust-fleck) + 0.5px)
+			transparent calc(var(--_dust-fleck) * 1.42)
 		),
 		radial-gradient(
 			circle,
 			var(--_dust-deep) 0 calc(var(--_dust-fleck) * 1.05),
-			transparent calc(var(--_dust-fleck) + 0.8px)
+			transparent calc(var(--_dust-fleck) * 1.67)
 		);
+	/* Cross-axis positions follow the track thickness so fragments stay inside narrow bars. */
 	background-position:
-		0 0,
-		calc(var(--_dust-grain) * 0.37) calc(var(--_dust-grain) * 0.61),
-		calc(var(--_dust-grain) * 0.71) calc(var(--_dust-grain) * 0.23);
+		calc(var(--_dust-thickness) * 0.78 - var(--_dust-grain) * 0.21) 0,
+		calc(var(--_dust-thickness) * 0.78 + var(--_dust-grain) * 0.16) calc(var(--_dust-grain) * 0.61),
+		calc(var(--_dust-thickness) * 0.78 + var(--_dust-grain) * 0.5) calc(var(--_dust-grain) * 0.23);
 	opacity: var(--_dust-opacity);
 	animation-name: dala-scroll-dust-flow-y;
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal']::before {
+	background-position:
+		0 calc(var(--_dust-thickness) * 0.409 - var(--_dust-grain) * 0.11),
+		calc(var(--_dust-grain) * 0.37) calc(var(--_dust-thickness) * 0.409 + var(--_dust-grain) * 0.5),
+		calc(var(--_dust-grain) * 0.71) calc(var(--_dust-thickness) * 0.409 + var(--_dust-grain) * 0.12);
 }
 
 .dala-scroll-preset-dust .dala-scroll__scrollbar::after {
@@ -117,20 +153,26 @@
 		radial-gradient(
 			circle,
 			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.7),
-			transparent calc(var(--_dust-fleck) + 0.45px)
+			transparent calc(var(--_dust-fleck) * 1.375)
 		),
 		radial-gradient(
 			circle,
 			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.55),
-			transparent calc(var(--_dust-fleck) + 0.35px)
+			transparent calc(var(--_dust-fleck) * 1.29)
 		);
 	background-position:
-		calc(var(--_dust-grain) * 0.18) calc(var(--_dust-grain) * 0.12),
-		calc(var(--_dust-grain) * 0.62) calc(var(--_dust-grain) * 0.48);
+		calc(var(--_dust-thickness) * 0.446 + var(--_dust-grain) * 0.06) calc(var(--_dust-grain) * 0.12),
+		calc(var(--_dust-thickness) * 0.446 + var(--_dust-grain) * 0.5) calc(var(--_dust-grain) * 0.48);
 	opacity: calc(var(--_dust-opacity) * 0.65);
 	animation-name: dala-scroll-dust-flow-y;
 	animation-direction: reverse;
 	animation-duration: calc(var(--_dust-speed) * 1.6);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal']::after {
+	background-position:
+		calc(var(--_dust-grain) * 0.18) calc(var(--_dust-thickness) * 0.76 - var(--_dust-grain) * 0.86),
+		calc(var(--_dust-grain) * 0.62) calc(var(--_dust-thickness) * 0.76 - var(--_dust-grain) * 0.5);
 }
 
 .dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal']::before,
@@ -142,11 +184,6 @@
 	overflow: hidden;
 	isolation: isolate;
 	border: 1px solid color-mix(in oklab, var(--_dust-highlight) 55%, transparent);
-	box-shadow:
-		0 0 var(--_dust-glow-size) color-mix(in oklab, var(--_dust-color) 62%, transparent),
-		0 0 calc(var(--_dust-glow-size) * 0.45) var(--_dust-highlight),
-		inset 0 0 calc(var(--_dust-glow-size) * 0.6)
-			color-mix(in oklab, var(--_dust-highlight) 38%, transparent);
 	backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
 	-webkit-backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
 }
@@ -160,24 +197,25 @@
 		radial-gradient(
 			circle,
 			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.85),
-			transparent calc(var(--_dust-fleck) + 0.5px)
+			transparent calc(var(--_dust-fleck) * 1.42)
 		),
 		radial-gradient(
 			circle,
 			white 0 calc(var(--_dust-fleck) * 0.55),
-			transparent calc(var(--_dust-fleck) + 0.35px)
+			transparent calc(var(--_dust-fleck) * 1.29)
 		),
 		radial-gradient(
 			circle,
 			var(--_dust-color) 0 calc(var(--_dust-fleck) * 1.05),
-			transparent calc(var(--_dust-fleck) + 0.7px)
+			transparent calc(var(--_dust-fleck) * 1.58)
 		);
 	background-repeat: repeat;
 	background-size: var(--_dust-grain) var(--_dust-grain);
+	/* Thumb columns track the inner width, excluding the 1px border on each side. */
 	background-position:
-		calc(var(--_dust-grain) * 0.22) calc(var(--_dust-grain) * 0.17),
-		calc(var(--_dust-grain) * 0.64) calc(var(--_dust-grain) * 0.72),
-		calc(var(--_dust-grain) * 0.85) calc(var(--_dust-grain) * 0.35);
+		calc(var(--_dust-inner) * 0.6 + var(--_dust-grain) * 0.08) calc(var(--_dust-grain) * 0.17),
+		calc(var(--_dust-inner) * 0.6 + var(--_dust-grain) * 0.5) calc(var(--_dust-grain) * 0.72),
+		calc(var(--_dust-inner) * 0.6 + var(--_dust-grain) * 0.71) calc(var(--_dust-grain) * 0.35);
 	opacity: 0.85;
 	mix-blend-mode: screen;
 	animation: dala-scroll-dust-flow-y calc(var(--_dust-speed) * 0.6) linear infinite;
@@ -185,6 +223,10 @@
 }
 
 .dala-scroll-preset-dust .dala-scroll__thumb[data-orientation='horizontal']::before {
+	background-position:
+		calc(var(--_dust-grain) * 0.22) calc(var(--_dust-inner) * 0.6 - var(--_dust-grain) * 0.05),
+		calc(var(--_dust-grain) * 0.64) calc(var(--_dust-inner) * 0.6 + var(--_dust-grain) * 0.5),
+		calc(var(--_dust-grain) * 0.85) calc(var(--_dust-inner) * 0.6 + var(--_dust-grain) * 0.13);
 	animation-name: dala-scroll-dust-flow-x;
 }
 

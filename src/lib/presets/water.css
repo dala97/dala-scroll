@@ -1,0 +1,146 @@
+/*
+ * Water preset for DalaScroll custom scrollbars.
+ * Usage: import 'dala-scroll/presets/water.css' and add the
+ * `dala-scroll-preset-water` class to the DalaScroll root.
+ */
+
+.dala-scroll-preset-water {
+	--_water-color: var(--dala-scroll-water-color, #38bdf8);
+	--_water-highlight: var(
+		--dala-scroll-water-highlight-color,
+		color-mix(in oklab, var(--_water-color) 45%, white)
+	);
+	--_water-thickness: var(--dala-scroll-water-thickness, 0.875rem);
+	--_water-opacity: var(--dala-scroll-water-opacity, 0.88);
+	--_water-opacity-hover: var(--dala-scroll-water-opacity-hover, 1);
+	--_water-radius: var(--dala-scroll-water-radius, 999px);
+
+	--dala-scroll-scrollbar-size: var(--_water-thickness);
+	--dala-scroll-scrollbar-inset: var(--dala-scroll-water-inset, 0.25rem);
+	--dala-scroll-thumb-radius: var(--_water-radius);
+	--dala-scroll-thumb-background: transparent;
+	--dala-scroll-thumb-color: transparent;
+	--dala-scroll-thumb-opacity: var(--_water-opacity);
+	--dala-scroll-thumb-opacity-hover: var(--_water-opacity-hover);
+	--dala-scroll-focus-color: var(--_water-highlight);
+	--dala-scroll-corner-color: transparent;
+	--dala-scroll-stepper-color: var(--_water-highlight);
+	--dala-scroll-stepper-background: transparent;
+	--dala-scroll-stepper-border: 1px solid color-mix(in oklab, var(--_water-color) 32%, transparent);
+}
+
+/* Removes rounded corners from the water drop and its trailing droplets. */
+.dala-scroll-preset-water.dala-scroll-preset-water--square {
+	--_water-radius: 0;
+}
+
+.dala-scroll-preset-water .dala-scroll__water-filter-defs {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.dala-scroll-preset-water .dala-scroll__scrollbar {
+	border-radius: var(--_water-radius);
+	background: transparent;
+	box-shadow: none;
+}
+
+.dala-scroll-preset-water .dala-scroll__thumb {
+	overflow: visible;
+	border-radius: var(--_water-radius);
+	filter: var(--dala-scroll-water-filter, none);
+	--_water-tail-distance: calc(
+		var(--dala-scroll-thumb-size, 0px) / 2 + var(--_water-thickness) * 1.45
+	);
+}
+
+.dala-scroll__water-drop {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--_water-radius);
+	background: var(--_water-color);
+}
+
+.dala-scroll-preset-water
+	.dala-scroll__thumb[data-orientation='vertical']
+	.dala-scroll__water-drop {
+	transform: scale3d(calc(1.16 - 0.16 * var(--_water-stretch, 1)), var(--_water-stretch, 1), 1);
+}
+
+.dala-scroll-preset-water
+	.dala-scroll__thumb[data-orientation='horizontal']
+	.dala-scroll__water-drop {
+	transform: scale3d(var(--_water-stretch, 1), calc(1.16 - 0.16 * var(--_water-stretch, 1)), 1);
+}
+
+.dala-scroll__water-droplet {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: calc(var(--_water-thickness) * var(--_drop-size, 0.64));
+	height: calc(var(--_water-thickness) * var(--_drop-size, 0.64));
+	border-radius: var(--_water-radius);
+	background: var(--_water-color);
+	--_water-tail-abs: max(var(--_water-drop-tail, 0), calc(var(--_water-drop-tail, 0) * -1));
+	--_drop-scale: clamp(0.15, calc(var(--_water-tail-abs) * 1.35), 1);
+}
+
+.dala-scroll__water-droplet[data-droplet='0'] {
+	--_drop-size: 0.78;
+	--_drop-cross: -0.1;
+	--_drop-travel: 0.92;
+}
+
+.dala-scroll__water-droplet[data-droplet='1'] {
+	--_drop-size: 0.64;
+	--_drop-cross: 0.14;
+	--_drop-travel: 1.14;
+}
+
+.dala-scroll__water-droplet[data-droplet='2'] {
+	--_drop-size: 0.54;
+	--_drop-cross: -0.06;
+	--_drop-travel: 1.38;
+}
+
+.dala-scroll-preset-water
+	.dala-scroll__thumb[data-orientation='vertical']
+	.dala-scroll__water-droplet {
+	transform: translate3d(-50%, -50%, 0)
+		translate3d(
+			calc(var(--_drop-cross) * var(--_water-thickness)),
+			calc(var(--_water-drop-tail, 0) * var(--_water-tail-distance) * var(--_drop-travel)),
+			0
+		)
+		scale3d(var(--_drop-scale), var(--_drop-scale), 1);
+}
+
+.dala-scroll-preset-water
+	.dala-scroll__thumb[data-orientation='horizontal']
+	.dala-scroll__water-droplet {
+	transform: translate3d(-50%, -50%, 0)
+		translate3d(
+			calc(var(--_water-drop-tail, 0) * var(--_water-tail-distance) * var(--_drop-travel)),
+			calc(var(--_drop-cross) * var(--_water-thickness)),
+			0
+		)
+		scale3d(var(--_drop-scale), var(--_drop-scale), 1);
+}
+
+@media (forced-colors: active) {
+	.dala-scroll-preset-water .dala-scroll__water-filter-defs {
+		display: none;
+	}
+
+	.dala-scroll-preset-water .dala-scroll__scrollbar .dala-scroll__thumb {
+		filter: none;
+	}
+
+	.dala-scroll-preset-water .dala-scroll__water-drop,
+	.dala-scroll-preset-water .dala-scroll__water-droplet {
+		display: none;
+	}
+}

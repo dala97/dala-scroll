@@ -35,6 +35,13 @@
 			"source": "sveltejs/ai-tools",
 			"sourceType": "github"
 		},
+		"svg-animation": {
+			"commit": "4aeef54b92e68befcc13c78474921daffb879e81",
+			"computedHash": "9736fbea4d7625967c451269bdd3e73ed42ef055bdef165e1d4de6a9fc4d2f94",
+			"skillPath": "skills/svg-animation/SKILL.md",
+			"source": "iart-ai/web-animation-skills",
+			"sourceType": "github"
+		},
 		"tailwind-4-docs": {
 			"commit": "634ec184c36e495fae1d8cf7975df7e6969e3a89",
 			"computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",

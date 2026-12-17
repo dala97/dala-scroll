@@ -160,6 +160,106 @@ describe('DalaScroll.svelte', () => {
 		expect(getComputedStyle(thumb).backgroundImage).toContain('linear-gradient');
 	});
 
+	it('renders the gooey water layers when the water preset class is active', async () => {
+		const { container } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			class: 'dala-scroll-preset-water',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'vertical');
+		const thumb = getThumb(scrollbar);
+		const filter = container.querySelector<SVGFilterElement>(
+			'svg.dala-scroll__water-filter-defs filter'
+		);
+		const root = container.querySelector<HTMLElement>('[data-dala-scroll]');
+
+		expect(thumb.querySelector('.dala-scroll__water-drop')).not.toBeNull();
+		expect(thumb.querySelectorAll('.dala-scroll__water-droplet')).toHaveLength(3);
+		expect(filter).not.toBeNull();
+		expect(filter?.querySelector('feGaussianBlur')).not.toBeNull();
+		expect(filter?.querySelector('feColorMatrix')).not.toBeNull();
+		expect(root?.style.getPropertyValue('--dala-scroll-water-filter')).toBe(`url(#${filter?.id})`);
+	});
+
+	it('does not render water layers for other presets', async () => {
+		const { container } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			class: 'dala-scroll-preset-dust',
+			style: SIZE_STYLE
+		});
+
+		const thumb = getThumb(getScrollbar(container, 'vertical'));
+
+		expect(thumb.querySelector('.dala-scroll__water-drop')).toBeNull();
+		expect(container.querySelector('.dala-scroll__water-filter-defs')).toBeNull();
+	});
+
+	it('removes border radius when the square water modifier class is active', async () => {
+		const { container } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			class: 'dala-scroll-preset-water dala-scroll-preset-water--square',
+			style: SIZE_STYLE
+		});
+
+		const thumb = getThumb(getScrollbar(container, 'vertical'));
+		const drop = thumb.querySelector<HTMLElement>('.dala-scroll__water-drop');
+		const droplet = thumb.querySelector<HTMLElement>('.dala-scroll__water-droplet');
+		const filter = container.querySelector<SVGFilterElement>(
+			'svg.dala-scroll__water-filter-defs filter'
+		);
+
+		expect(drop).not.toBeNull();
+		expect(droplet).not.toBeNull();
+		expect(filter?.querySelector('feMerge')).not.toBeNull();
+		expect(getComputedStyle(drop!).borderTopLeftRadius).toBe('0px');
+		expect(getComputedStyle(droplet!).borderTopLeftRadius).toBe('0px');
+	});
+
+	it('keeps the dust scrollbar overflow visible without track styles when no-track is active', async () => {
+		const { container } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			class: 'dala-scroll-preset-dust dala-scroll-preset-dust--no-track',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'vertical');
+		const styles = getComputedStyle(scrollbar);
+
+		expect(styles.overflow).toBe('visible');
+		expect(styles.boxShadow).toBe('none');
+	});
+
+	it('hides floating dust particles when no-particles is active', async () => {
+		const { container } = await renderScroll({
+			children: content(),
+			orientation: 'vertical',
+			scrollbars: 'custom',
+			visibility: 'always',
+			class: 'dala-scroll-preset-dust dala-scroll-preset-dust--no-particles',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'vertical');
+		const thumb = getThumb(scrollbar);
+
+		expect(getComputedStyle(scrollbar, '::before').content).toBe('none');
+		expect(getComputedStyle(scrollbar, '::after').content).toBe('none');
+		expect(getComputedStyle(thumb, '::before').content).toBe('none');
+	});
+
 	it('handles right-to-left horizontal scrolling', async () => {
 		const { container, component } = await renderScroll({
 			children: content(),

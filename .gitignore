@@ -8,6 +8,7 @@ node_modules
 .cloudflare
 .vscode
 .agents/
+.codemap/
 AGENTS.md
 /.svelte-kit
 /build

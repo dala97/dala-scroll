@@ -330,6 +330,8 @@ Import it and add `dala-scroll-preset-dust` to a DalaScroll root with custom scr
 | `--dala-scroll-dust-thumb-opacity`       | `0.78`     | Thumb opacity.                                    |
 | `--dala-scroll-dust-thumb-opacity-hover` | `0.96`     | Thumb opacity while hovered or dragged.           |
 
+The dust pattern adapts to `--dala-scroll-dust-thickness`: fragment columns stay anchored inside the track and thumb, and the fragment radius scales down on thin bars so the dust remains visible instead of being clipped.
+
 Set `--dala-scroll-dust-radius: 0` to square both the track and the thumb. To change only one, set its specific variable:
 
 ```svelte
@@ -353,6 +355,64 @@ Set `--dala-scroll-dust-radius: 0` to square both the track and the thumb. To ch
 	<p>Content</p>
 </DalaScroll>
 ```
+
+Add `dala-scroll-preset-dust--no-track` to the root to hide the glass rail and its dust layers, leaving only the glowing thumb. The invisible track still keeps click-to-jump, dragging, and keyboard focus behavior. Add `dala-scroll-preset-dust--no-particles` to hide the floating dust particles on both the track and the thumb while keeping the frosted glass style and sheen.
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-dust dala-scroll-preset-dust--no-track dala-scroll-preset-dust--no-particles h-64"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+## Water preset
+
+The package also ships a gooey water theme at `dala-scroll/presets/water.css`. Import it and add `dala-scroll-preset-water` to a DalaScroll root with custom scrollbars. The track stays transparent and each thumb becomes a spring-driven water drop that stretches on scroll, with three smaller droplets that trail from the tail on fast movement and merge back when scrolling stops. The gooey effect uses an SVG filter with `feGaussianBlur` and `feColorMatrix` applied to the thumb container, and motion is limited to transforms.
+
+```svelte
+<script lang="ts">
+	import { DalaScroll } from 'dala-scroll';
+	import 'dala-scroll/presets/water.css';
+</script>
+
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-water h-64"
+	style="--dala-scroll-water-color: #22d3ee"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+| Property                              | Default    | Description                                   |
+| ------------------------------------- | ---------- | --------------------------------------------- |
+| `--dala-scroll-water-color`           | `#38bdf8`  | Flat water fill color.                        |
+| `--dala-scroll-water-highlight-color` | color-mix  | Focus ring and stepper accent color.          |
+| `--dala-scroll-water-opacity`         | `0.88`     | Idle opacity of the water thumb.              |
+| `--dala-scroll-water-opacity-hover`   | `1`        | Opacity while hovered or dragged.             |
+| `--dala-scroll-water-thickness`       | `0.875rem` | Track thickness and drop scale reference.     |
+| `--dala-scroll-water-inset`           | `0.25rem`  | Track inset from the viewport edge.           |
+| `--dala-scroll-water-radius`          | `999px`    | Corner radius of the water drop and droplets. |
+
+To remove the rounded ends and use squared corners on both the main drop and the trailing droplets, add the `dala-scroll-preset-water--square` modifier class or set `--dala-scroll-water-radius: 0`:
+
+```svelte
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="dala-scroll-preset-water dala-scroll-preset-water--square h-64"
+>
+	<p>Content</p>
+</DalaScroll>
+```
+
+For a slightly softened square look instead of sharp corners, keep `dala-scroll-preset-water` and pass a small value such as `--dala-scroll-water-radius: 3px`.
+
+The gooey SVG filter is injected per instance by `DalaScroll` when the root has the `dala-scroll-preset-water` class. The forced-colors fallback disables the filter and keeps the default system thumb, and `prefers-reduced-motion: reduce` keeps the drops at rest.
 
 ## Accessibility
 

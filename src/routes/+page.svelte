@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '#lib/presets/dust.css';
+	import '#lib/presets/water.css';
 	import {
 		DalaScroll,
 		type DalaScrollAxis,
@@ -7,6 +8,8 @@
 		type DalaScrollScrollbars,
 		type DalaScrollVisibility
 	} from '#lib';
+
+	type PresetId = 'dust' | 'water';
 
 	type DemoItem = {
 		id: number;
@@ -426,12 +429,27 @@
 	let thumbColor = $state('#d4d4d4');
 	let playgroundActive = $state<'radius' | 'thickness' | 'opacity' | null>(null);
 
+	let activePreset = $state<PresetId>('dust');
 	let dustColor = $state('#7de8ff');
 	let dustSpeed = $state(9);
 	let dustGrain = $state(52);
+	let dustTrack = $state(true);
+	let dustParticles = $state(true);
+	let waterColor = $state('#38bdf8');
+	let waterThickness = $state(14);
+	let waterSquare = $state(false);
 
 	let dustStyle = $derived(
 		`--dala-scroll-dust-color: ${dustColor}; --dala-scroll-dust-speed: ${dustSpeed}s; --dala-scroll-dust-grain: ${dustGrain}px`
+	);
+	let waterStyle = $derived(
+		`--dala-scroll-water-color: ${waterColor}; --dala-scroll-water-thickness: ${waterThickness}px`
+	);
+	let presetStyle = $derived(activePreset === 'dust' ? dustStyle : waterStyle);
+	let presetRootClass = $derived(
+		activePreset === 'dust'
+			? `dala-scroll-preset-dust${dustTrack ? '' : ' dala-scroll-preset-dust--no-track'}${dustParticles ? '' : ' dala-scroll-preset-dust--no-particles'}`
+			: `dala-scroll-preset-water${waterSquare ? ' dala-scroll-preset-water--square' : ''}`
 	);
 
 	let dustSnippet = $derived(`<script lang="ts">
@@ -442,11 +460,33 @@
 <DalaScroll
 	scrollbars="custom"
 	visibility="always"
-	class="dala-scroll-preset-dust h-64"
+	class="${presetRootClass} h-64"
 	style="${dustStyle}"
 >
 	<p>Content</p>
 </DalaScroll>`);
+
+	let waterSnippet = $derived(`<script lang="ts">
+	import { DalaScroll } from 'dala-scroll';
+	import 'dala-scroll/presets/water.css';
+\x3C/script>
+
+<DalaScroll
+	scrollbars="custom"
+	visibility="always"
+	class="${presetRootClass} h-64"
+	style="${waterStyle}"
+>
+	<p>Content</p>
+</DalaScroll>`);
+
+	let presetSnippet = $derived(activePreset === 'dust' ? dustSnippet : waterSnippet);
+
+	function presetTabClass(active: boolean): string {
+		return active
+			? 'rounded-full bg-neutral-800 px-3 py-1 text-xs font-medium text-neutral-100'
+			: 'rounded-full px-3 py-1 text-xs font-medium text-neutral-400 transition-colors hover:text-neutral-200';
+	}
 
 	let verticalProgress = $derived(Math.round((verticalMetrics?.progressY ?? 0) * 100));
 	let horizontalProgress = $derived(Math.round((horizontalMetrics?.progressX ?? 0) * 100));
@@ -548,8 +588,8 @@
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#examples">
 					Examples
 				</a>
-				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#dust-preset">
-					Dust preset
+				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#presets">
+					Presets
 				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#thumb-styles">
 					Thumb styles
@@ -923,85 +963,172 @@
 			</article>
 		</section>
 
-		<section id="dust-preset" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
-			<div class="flex flex-col gap-1">
-				<h2 class="text-lg font-medium">Dust preset</h2>
-				<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
-					An optional granular theme with translucent glass tracks and drifting dust fragments.
-					Import the stylesheet, add <code class="text-neutral-200">dala-scroll-preset-dust</code>
-					to the root, and recolor the fragments with
-					<code class="text-neutral-200">--dala-scroll-dust-color</code>.
-				</p>
+		<section id="presets" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
+			<div class="flex flex-wrap items-start justify-between gap-4">
+				<div class="flex flex-col gap-1">
+					<h2 class="text-lg font-medium">Presets</h2>
+					{#if activePreset === 'dust'}
+						<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
+							An optional granular theme with translucent glass tracks and drifting dust fragments.
+							Import the stylesheet, add
+							<code class="text-neutral-200">dala-scroll-preset-dust</code> to the root, and add
+							<code class="text-neutral-200">dala-scroll-preset-dust--no-track</code> to hide the
+							rail and keep only the thumb. Recolor the fragments with
+							<code class="text-neutral-200">--dala-scroll-dust-color</code>.
+						</p>
+					{:else}
+						<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
+							A gooey water theme with a hidden track and a spring-driven thumb. Import the
+							stylesheet, add <code class="text-neutral-200">dala-scroll-preset-water</code> to the
+							root, and recolor the drops with
+							<code class="text-neutral-200">--dala-scroll-water-color</code>.
+						</p>
+					{/if}
+				</div>
+
+				<div
+					class="flex items-center gap-1 rounded-full border border-neutral-800 bg-neutral-900/60 p-1"
+					role="group"
+					aria-label="Scrollbar preset"
+				>
+					<button
+						type="button"
+						class={presetTabClass(activePreset === 'dust')}
+						aria-pressed={activePreset === 'dust'}
+						onclick={() => (activePreset = 'dust')}
+					>
+						Dust
+					</button>
+					<button
+						type="button"
+						class={presetTabClass(activePreset === 'water')}
+						aria-pressed={activePreset === 'water'}
+						onclick={() => (activePreset = 'water')}
+					>
+						Water
+					</button>
+				</div>
 			</div>
 
 			<article
 				class="grid grid-cols-1 gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
 			>
 				<div class="flex flex-col gap-5">
-					<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
-						<span>Fragment color</span>
-						<span class="flex items-center gap-2">
-							<span class="font-mono text-neutral-200">{dustColor}</span>
+					{#if activePreset === 'dust'}
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Fragment color</span>
+							<span class="flex items-center gap-2">
+								<span class="font-mono text-neutral-200">{dustColor}</span>
+								<input
+									type="color"
+									bind:value={dustColor}
+									class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+								/>
+							</span>
+						</label>
+
+						<label class="flex flex-col gap-1.5 text-xs">
+							<span class="flex items-center justify-between text-neutral-400">
+								<span>Drift duration</span>
+								<span class="font-mono text-neutral-200">{dustSpeed}s</span>
+							</span>
 							<input
-								type="color"
-								bind:value={dustColor}
-								class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+								type="range"
+								min="3"
+								max="18"
+								step="1"
+								bind:value={dustSpeed}
+								class="accent-teal-400"
 							/>
-						</span>
-					</label>
+						</label>
 
-					<label class="flex flex-col gap-1.5 text-xs">
-						<span class="flex items-center justify-between text-neutral-400">
-							<span>Drift duration</span>
-							<span class="font-mono text-neutral-200">{dustSpeed}s</span>
-						</span>
-						<input
-							type="range"
-							min="3"
-							max="18"
-							step="1"
-							bind:value={dustSpeed}
-							class="accent-teal-400"
-						/>
-					</label>
+						<label class="flex flex-col gap-1.5 text-xs">
+							<span class="flex items-center justify-between text-neutral-400">
+								<span>Grain spacing</span>
+								<span class="font-mono text-neutral-200">{dustGrain}px</span>
+							</span>
+							<input
+								type="range"
+								min="28"
+								max="96"
+								step="2"
+								bind:value={dustGrain}
+								class="accent-teal-400"
+							/>
+						</label>
 
-					<label class="flex flex-col gap-1.5 text-xs">
-						<span class="flex items-center justify-between text-neutral-400">
-							<span>Grain spacing</span>
-							<span class="font-mono text-neutral-200">{dustGrain}px</span>
-						</span>
-						<input
-							type="range"
-							min="28"
-							max="96"
-							step="2"
-							bind:value={dustGrain}
-							class="accent-teal-400"
-						/>
-					</label>
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Show track</span>
+							<input type="checkbox" bind:checked={dustTrack} class="h-4 w-4 accent-teal-400" />
+						</label>
+
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Show particles</span>
+							<input type="checkbox" bind:checked={dustParticles} class="h-4 w-4 accent-teal-400" />
+						</label>
+					{:else}
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Drop color</span>
+							<span class="flex items-center gap-2">
+								<span class="font-mono text-neutral-200">{waterColor}</span>
+								<input
+									type="color"
+									bind:value={waterColor}
+									class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+								/>
+							</span>
+						</label>
+
+						<label class="flex flex-col gap-1.5 text-xs">
+							<span class="flex items-center justify-between text-neutral-400">
+								<span>Thickness</span>
+								<span class="font-mono text-neutral-200">{waterThickness}px</span>
+							</span>
+							<input
+								type="range"
+								min="8"
+								max="20"
+								step="1"
+								bind:value={waterThickness}
+								class="accent-teal-400"
+							/>
+						</label>
+
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Square ends</span>
+							<input type="checkbox" bind:checked={waterSquare} class="h-4 w-4 accent-teal-400" />
+						</label>
+					{/if}
 
 					<pre
 						class="min-w-0 overflow-x-auto bg-neutral-950 p-4 text-[0.7rem] leading-relaxed text-neutral-300"><code
-							>{dustSnippet}</code
+							>{presetSnippet}</code
 						></pre>
 				</div>
 
 				<div
 					class="flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4"
 				>
-					<p class="text-xs text-neutral-400">
-						Scroll in either direction, or drag a bar. Fragments drift along each axis and glow
-						stronger while hovered or dragged.
-					</p>
+					{#if activePreset === 'dust'}
+						<p class="text-xs text-neutral-400">
+							Scroll in either direction, or drag a bar. Fragments drift along each axis and glow
+							stronger while hovered or dragged.
+						</p>
+					{:else}
+						<p class="text-xs text-neutral-400">
+							Scroll or drag a bar to stretch the drop and shed trailing droplets. They merge back
+							into the thumb when scrolling stops.
+						</p>
+					{/if}
 
 					<DalaScroll
 						orientation="both"
 						scrollbars="custom"
 						visibility="always"
-						scrollbarLabels={{ vertical: 'Dust preset rows', horizontal: 'Dust preset columns' }}
-						class="dala-scroll-preset-dust h-72 rounded-xl border border-neutral-800 bg-neutral-950"
+						scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
+						class="{presetRootClass} h-72 rounded-xl border border-neutral-800 bg-neutral-950"
 						viewportClass="p-3"
-						style={dustStyle}
+						style={presetStyle}
 					>
 						<div class="grid w-max grid-cols-5 gap-2">
 							{#each cells as cell (cell.id)}

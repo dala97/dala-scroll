@@ -14,7 +14,15 @@
 
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
+	import { Spring } from 'svelte/motion';
 	import type { DalaScrollAxis, DalaScrollMetrics, DalaScrollProps } from './types';
+
+	type WaterMotion = {
+		stretch: Spring<number>;
+		drops: Spring<number>[];
+		sample: { time: number; position: number } | null;
+		resetTimer: ReturnType<typeof setTimeout> | undefined;
+	};
 
 	type TrackMetrics = {
 		size: number;
@@ -99,6 +107,100 @@
 	let customScrollbars = $derived(scrollbars === 'custom');
 	let stepperEnabled = $derived(customScrollbars && stepper === 'arrows');
 	let resolvedViewportId = $derived(viewportId ?? `dala-scroll-${autoId}`);
+	let waterPreset = $derived((className ?? '').split(/\s+/).includes('dala-scroll-preset-water'));
+	let waterSquarePreset = $derived(
+		waterPreset && (className ?? '').split(/\s+/).includes('dala-scroll-preset-water--square')
+	);
+	let waterFilterId = `dala-scroll-water-filter-${autoId}`;
+	let reduceMotion = $state(false);
+
+	function createWaterMotion(): WaterMotion {
+		return {
+			stretch: new Spring(1, { stiffness: 0.3, damping: 0.58, precision: 0.001 }),
+			drops: [
+				new Spring(0, { stiffness: 0.24, damping: 0.58, precision: 0.001 }),
+				new Spring(0, { stiffness: 0.15, damping: 0.5, precision: 0.001 }),
+				new Spring(0, { stiffness: 0.09, damping: 0.42, precision: 0.001 })
+			],
+			sample: null,
+			resetTimer: undefined
+		};
+	}
+
+	const waterVertical = createWaterMotion();
+	const waterHorizontal = createWaterMotion();
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+
+		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const sync = () => {
+			reduceMotion = query.matches;
+		};
+
+		sync();
+		query.addEventListener('change', sync);
+
+		return () => query.removeEventListener('change', sync);
+	});
+
+	$effect(() => {
+		if (!reduceMotion) return;
+
+		resetWaterMotion(waterVertical, true);
+		resetWaterMotion(waterHorizontal, true);
+	});
+
+	function clearWaterMotion(motion: WaterMotion): void {
+		if (motion.resetTimer !== undefined) {
+			clearTimeout(motion.resetTimer);
+			motion.resetTimer = undefined;
+		}
+		motion.sample = null;
+	}
+
+	function resetWaterMotion(motion: WaterMotion, instant = false): void {
+		clearWaterMotion(motion);
+
+		if (instant) {
+			void motion.stretch.set(1, { instant: true });
+			for (const drop of motion.drops) void drop.set(0, { instant: true });
+			return;
+		}
+
+		motion.stretch.target = 1;
+		for (const drop of motion.drops) drop.target = 0;
+	}
+
+	function updateWaterMotion(motion: WaterMotion, position: number, now: number): void {
+		if (!waterPreset || reduceMotion) return;
+
+		const previous = motion.sample;
+		motion.sample = { time: now, position };
+
+		if (previous) {
+			const dt = now - previous.time;
+			const delta = position - previous.position;
+
+			if (dt >= 4 && dt < 250 && delta !== 0) {
+				const rawStrength = clamp(Math.abs(delta) / dt / 1.15, 0, 1);
+				const strength = Math.abs(delta) >= 2 ? Math.max(0.28, rawStrength) : rawStrength;
+				const direction = Math.sign(delta);
+				const tail = -direction * (0.75 + strength * 0.75);
+
+				motion.stretch.target = 1 + strength * 0.45;
+				for (const drop of motion.drops) drop.target = tail;
+			}
+		}
+
+		if (motion.resetTimer !== undefined) clearTimeout(motion.resetTimer);
+		motion.resetTimer = setTimeout(() => {
+			motion.resetTimer = undefined;
+			motion.sample = null;
+			motion.stretch.target = 1;
+			for (const drop of motion.drops) drop.target = 0;
+		}, 160);
+	}
 
 	let rawMaxScrollTop = $derived(Math.max(0, contentHeight - viewportHeight));
 	let rawMaxScrollLeft = $derived(Math.max(0, contentWidth - viewportWidth));
@@ -289,8 +391,17 @@
 		// Ignore late scroll events from a viewport that has been unmounted.
 		if (viewportEl !== element) return;
 
-		currentScrollTop = element.scrollTop;
-		currentScrollLeft = element.scrollLeft;
+		const nextScrollTop = element.scrollTop;
+		const nextScrollLeft = element.scrollLeft;
+
+		if (waterPreset) {
+			const now = performance.now();
+			if (vertical) updateWaterMotion(waterVertical, nextScrollTop, now);
+			if (horizontal) updateWaterMotion(waterHorizontal, nextScrollLeft, now);
+		}
+
+		currentScrollTop = nextScrollTop;
+		currentScrollLeft = nextScrollLeft;
 
 		if (scrollTop !== currentScrollTop) scrollTop = currentScrollTop;
 		if (scrollLeft !== currentScrollLeft) scrollLeft = currentScrollLeft;
@@ -625,6 +736,9 @@
 				scrollEndTimer = undefined;
 			}
 
+			clearWaterMotion(waterVertical);
+			clearWaterMotion(waterHorizontal);
+
 			drag = null;
 			dragging = null;
 			if (viewportEl === element) viewportEl = undefined;
@@ -723,6 +837,7 @@
 	style:--dala-scroll-progress-y={progressY}
 	style:--dala-scroll-x={`${currentScrollLeft}px`}
 	style:--dala-scroll-y={`${currentScrollTop}px`}
+	style:--dala-scroll-water-filter={waterPreset ? `url(#${waterFilterId})` : undefined}
 	onpointerenter={handlePointerEnter}
 	onpointerleave={handlePointerLeave}
 	onfocusin={handleFocusIn}
@@ -744,6 +859,54 @@
 	>
 		{@render children?.()}
 	</div>
+
+	{#snippet waterDrops(axis: DalaScrollAxis)}
+		<div class="dala-scroll__water-drop"></div>
+		{#each (axis === 'y' ? waterVertical : waterHorizontal).drops as drop, index (index)}
+			<div
+				class="dala-scroll__water-droplet"
+				data-droplet={index}
+				style:--_water-drop-tail={drop.current}
+			></div>
+		{/each}
+	{/snippet}
+
+	{#if customScrollbars && waterPreset}
+		<svg class="dala-scroll__water-filter-defs" aria-hidden="true" focusable="false">
+			<defs>
+				<filter
+					id={waterFilterId}
+					x="-300%"
+					y="-300%"
+					width="700%"
+					height="700%"
+					color-interpolation-filters="sRGB"
+				>
+					{#if waterSquarePreset}
+						<feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="blur" />
+						<feColorMatrix
+							in="blur"
+							type="matrix"
+							values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 12 -6"
+							result="goo"
+						/>
+						<feMerge>
+							<feMergeNode in="goo" />
+							<feMergeNode in="SourceGraphic" />
+						</feMerge>
+					{:else}
+						<feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blur" />
+						<feColorMatrix
+							in="blur"
+							type="matrix"
+							values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 9 -3"
+							result="goo"
+						/>
+					{/if}
+				</filter>
+			</defs>
+		</svg>
+	{/if}
 
 	{#if customScrollbars}
 		{#if vertical}
@@ -781,7 +944,12 @@
 					aria-hidden="true"
 					style:--dala-scroll-thumb-size={`${verticalThumb.size}px`}
 					style:--dala-scroll-thumb-offset={`${verticalThumb.offset}px`}
-				></div>
+					style:--_water-stretch={waterPreset ? waterVertical.stretch.current : undefined}
+				>
+					{#if waterPreset}
+						{@render waterDrops('y')}
+					{/if}
+				</div>
 			</div>
 		{/if}
 
@@ -820,7 +988,12 @@
 					aria-hidden="true"
 					style:--dala-scroll-thumb-size={`${horizontalThumb.size}px`}
 					style:--dala-scroll-thumb-offset={`${horizontalThumb.offset}px`}
-				></div>
+					style:--_water-stretch={waterPreset ? waterHorizontal.stretch.current : undefined}
+				>
+					{#if waterPreset}
+						{@render waterDrops('x')}
+					{/if}
+				</div>
 			</div>
 		{/if}
 
