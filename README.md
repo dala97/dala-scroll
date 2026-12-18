@@ -72,6 +72,7 @@ All props are optional.
 | `step`             | `number`                                                        | `40`         | Keyboard step in pixels for custom scrollbars.                                       |
 | `minThumbSize`     | `number`                                                        | `24`         | Minimum thumb size in pixels.                                                        |
 | `scrollingTimeout` | `number`                                                        | `800`        | Fallback delay in milliseconds before the scrolling state ends.                      |
+| `wheelAxis`        | `'native' \| 'auto'`                                            | `'native'`   | Vertical wheel behavior: `'auto'` scrolls horizontally when vertical cannot scroll.  |
 | `focusable`        | `boolean`                                                       | `true`       | Adds `tabindex="0"` to the viewport so keyboard users can reach it.                  |
 | `viewportId`       | `string`                                                        | generated    | ID used by custom scrollbars for `aria-controls`.                                    |
 | `scrollbarLabels`  | `{ vertical?: string; horizontal?: string }`                    | English      | Accessible labels for custom scrollbars.                                             |
@@ -726,6 +727,10 @@ and End always jump to the start and end edges regardless of direction.
   `scrollingTimeout` is the fallback when that event is unavailable.
 - Smooth scrolling relies on the browser's native `behavior: 'smooth'` and
   updates through normal scroll events.
+- Spinning the wheel directly over a custom horizontal scrollbar scrolls
+  horizontally without `Shift`. Set `wheelAxis="auto"` to also redirect
+  vertical wheel input across the viewport when only the horizontal axis can
+  scroll (releasing at edges so parent containers keep scrolling).
 
 ## Development
 
@@ -753,6 +758,4 @@ cd docs
 npx mint@latest dev --no-open
 ```
 
-Run `npx mint@latest validate` before publishing. The styling guide uses a
-screenshot generated from the live demo route, so update
-`docs/images/thumb-styles.png` when the thumb examples change.
+Run `npx mint@latest validate` before publishing.

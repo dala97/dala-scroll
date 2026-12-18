@@ -60,7 +60,7 @@
 		color-mix(in oklab, var(--_dust-color) 5%, transparent)
 	);
 	box-shadow:
-		inset 0 0 0 1px color-mix(in oklab, var(--_dust-color) 26%, transparent),
+		inset 0 0 0 0 color-mix(in oklab, var(--_dust-color) 26%, transparent),
 		inset 0 0 12px color-mix(in oklab, var(--_dust-color) 12%, transparent);
 	backdrop-filter: blur(var(--_dust-blur));
 	-webkit-backdrop-filter: blur(var(--_dust-blur));
@@ -183,7 +183,6 @@
 .dala-scroll-preset-dust .dala-scroll__thumb {
 	overflow: hidden;
 	isolation: isolate;
-	border: 1px solid color-mix(in oklab, var(--_dust-highlight) 55%, transparent);
 	backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
 	-webkit-backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
 }
@@ -245,16 +244,6 @@
 	mix-blend-mode: screen;
 	animation: dala-scroll-dust-sheen calc(var(--_dust-speed) * 1.5) ease-in-out infinite;
 	will-change: transform;
-}
-
-.dala-scroll-preset-dust .dala-scroll__scrollbar:hover .dala-scroll__thumb,
-.dala-scroll-preset-dust .dala-scroll__scrollbar[data-dragging='true'] .dala-scroll__thumb {
-	border-color: color-mix(in oklab, var(--_dust-highlight) 85%, transparent);
-	box-shadow:
-		0 0 calc(var(--_dust-glow-size) * 1.35) color-mix(in oklab, var(--_dust-color) 78%, transparent),
-		0 0 calc(var(--_dust-glow-size) * 0.65) var(--_dust-highlight),
-		inset 0 0 calc(var(--_dust-glow-size) * 0.75)
-			color-mix(in oklab, var(--_dust-highlight) 50%, transparent);
 }
 
 @keyframes dala-scroll-dust-flow-y {

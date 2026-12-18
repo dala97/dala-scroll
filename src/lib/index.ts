@@ -8,5 +8,6 @@ export type {
 	DalaScrollScrollbars,
 	DalaScrollStepper,
 	DalaScrollStepperLabels,
-	DalaScrollVisibility
+	DalaScrollVisibility,
+	DalaScrollWheelAxis
 } from './types';

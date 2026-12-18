@@ -858,4 +858,89 @@ describe('DalaScroll.svelte', () => {
 		expect(chevronRotation(rtlButtons[0])).toBe(45);
 		expect(chevronRotation(rtlButtons[1])).toBe(-135);
 	});
+
+	it('scrolls horizontally on vertical wheel when wheelAxis is auto and vertical cannot scroll', async () => {
+		const { container, component } = await renderScroll({
+			children: content(),
+			orientation: 'horizontal',
+			scrollbars: 'custom',
+			visibility: 'always',
+			wheelAxis: 'auto',
+			style: SIZE_STYLE
+		});
+
+		const viewport = getViewport(container);
+		await expect.poll(() => component.getMetrics().canScrollX).toBe(true);
+		expect(component.getMetrics().canScrollY).toBe(false);
+
+		const wheelRight = new WheelEvent('wheel', {
+			deltaY: 60,
+			cancelable: true,
+			bubbles: true
+		});
+		viewport.dispatchEvent(wheelRight);
+
+		expect(wheelRight.defaultPrevented).toBe(true);
+		expect(viewport.scrollLeft).toBe(60);
+
+		component.scrollToEnd('x');
+		await expect.poll(() => component.getMetrics().atEndX).toBe(true);
+
+		const wheelPastEnd = new WheelEvent('wheel', {
+			deltaY: 60,
+			cancelable: true,
+			bubbles: true
+		});
+		viewport.dispatchEvent(wheelPastEnd);
+
+		expect(wheelPastEnd.defaultPrevented).toBe(false);
+	});
+
+	it('keeps vertical wheel behavior when wheelAxis is auto and vertical can scroll', async () => {
+		const { container, component } = await renderScroll({
+			children: content(),
+			orientation: 'both',
+			scrollbars: 'custom',
+			visibility: 'always',
+			wheelAxis: 'auto',
+			style: SIZE_STYLE
+		});
+
+		const viewport = getViewport(container);
+		await expect.poll(() => component.getMetrics().canScrollY).toBe(true);
+
+		const event = new WheelEvent('wheel', {
+			deltaY: 60,
+			cancelable: true,
+			bubbles: true
+		});
+		viewport.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(false);
+		expect(viewport.scrollLeft).toBe(0);
+	});
+
+	it('scrolls horizontally when wheeling over the horizontal scrollbar even in native mode', async () => {
+		const { container, component } = await renderScroll({
+			children: content(),
+			orientation: 'both',
+			scrollbars: 'custom',
+			visibility: 'always',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'horizontal');
+		const viewport = getViewport(container);
+		await expect.poll(() => component.getMetrics().canScrollX).toBe(true);
+
+		const event = new WheelEvent('wheel', {
+			deltaY: 50,
+			cancelable: true,
+			bubbles: true
+		});
+		scrollbar.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(viewport.scrollLeft).toBe(50);
+	});
 });

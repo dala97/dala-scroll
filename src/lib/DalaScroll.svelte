@@ -8,7 +8,8 @@
 		DalaScrollScrollbars,
 		DalaScrollStepper,
 		DalaScrollStepperLabels,
-		DalaScrollVisibility
+		DalaScrollVisibility,
+		DalaScrollWheelAxis
 	} from './types';
 </script>
 
@@ -55,6 +56,7 @@
 		step = 40,
 		minThumbSize = 24,
 		scrollingTimeout = 800,
+		wheelAxis = 'native',
 		focusable = true,
 		viewportId,
 		scrollbarLabels,
@@ -172,7 +174,12 @@
 		for (const drop of motion.drops) drop.target = 0;
 	}
 
-	function updateWaterMotion(motion: WaterMotion, position: number, now: number): void {
+	function updateWaterMotion(
+		motion: WaterMotion,
+		position: number,
+		now: number,
+		thumbSize: number
+	): void {
 		if (!waterPreset || reduceMotion) return;
 
 		const previous = motion.sample;
@@ -187,8 +194,10 @@
 				const strength = Math.abs(delta) >= 2 ? Math.max(0.28, rawStrength) : rawStrength;
 				const direction = Math.sign(delta);
 				const tail = -direction * (0.75 + strength * 0.75);
+				// Cap extra pixel stretch so long thumbs deform less proportionally than short drops.
+				const maxStretch = thumbSize > 0 ? clamp(22 / thumbSize, 0.04, 0.45) : 0.45;
 
-				motion.stretch.target = 1 + strength * 0.45;
+				motion.stretch.target = 1 + strength * maxStretch;
 				for (const drop of motion.drops) drop.target = tail;
 			}
 		}
@@ -396,8 +405,8 @@
 
 		if (waterPreset) {
 			const now = performance.now();
-			if (vertical) updateWaterMotion(waterVertical, nextScrollTop, now);
-			if (horizontal) updateWaterMotion(waterHorizontal, nextScrollLeft, now);
+			if (vertical) updateWaterMotion(waterVertical, nextScrollTop, now, verticalThumb.size);
+			if (horizontal) updateWaterMotion(waterHorizontal, nextScrollLeft, now, horizontalThumb.size);
 		}
 
 		currentScrollTop = nextScrollTop;
@@ -455,6 +464,75 @@
 		const delta = direction * step * (isRtl && axis === 'x' ? -1 : 1);
 
 		setScroll(axis, current + delta);
+	}
+
+	function normalizeWheelDelta(delta: number, deltaMode: number, pageSize: number): number {
+		if (deltaMode === 1) return delta * 16;
+		if (deltaMode === 2) return delta * Math.max(pageSize, 1);
+		return delta;
+	}
+
+	function hasScrollableVerticalAncestor(
+		target: EventTarget | null,
+		boundary: HTMLElement,
+		deltaY: number
+	): boolean {
+		let node =
+			target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+
+		while (node && node !== boundary) {
+			if (node.scrollHeight > node.clientHeight + 1) {
+				const overflowY = getComputedStyle(node).overflowY;
+
+				if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+					const canMove =
+						deltaY > 0
+							? node.scrollTop + node.clientHeight < node.scrollHeight - 1
+							: node.scrollTop > 1;
+					if (canMove) return true;
+				}
+			}
+			node = node.parentElement;
+		}
+
+		return false;
+	}
+
+	function applyHorizontalWheelDelta(delta: number, event: WheelEvent): boolean {
+		if (!canScrollX || maxScrollLeft <= 0 || delta === 0) return false;
+
+		const signedDelta = isRtl ? -delta : delta;
+		const next = isRtl
+			? clamp(currentScrollLeft + signedDelta, -maxScrollLeft, 0)
+			: clamp(currentScrollLeft + signedDelta, 0, maxScrollLeft);
+
+		// Release the wheel at edges so parent scroll containers are not trapped.
+		if (Math.abs(next - currentScrollLeft) <= 0.5) return false;
+
+		event.preventDefault();
+		setScroll('x', next);
+		return true;
+	}
+
+	function handleViewportWheel(event: WheelEvent): void {
+		if (wheelAxis !== 'auto' || canScrollY || !canScrollX) return;
+		if (event.ctrlKey || event.metaKey || event.deltaX !== 0 || event.deltaY === 0) return;
+		if (!viewportEl) return;
+
+		const delta = normalizeWheelDelta(event.deltaY, event.deltaMode, viewportWidth || step);
+		if (hasScrollableVerticalAncestor(event.target, viewportEl, delta)) return;
+
+		applyHorizontalWheelDelta(delta, event);
+	}
+
+	function handleHorizontalScrollbarWheel(event: WheelEvent): void {
+		if (!canScrollX || event.ctrlKey || event.metaKey) return;
+
+		const rawDelta = event.deltaX !== 0 ? event.deltaX : event.deltaY;
+		if (rawDelta === 0) return;
+
+		const delta = normalizeWheelDelta(rawDelta, event.deltaMode, viewportWidth || step);
+		applyHorizontalWheelDelta(delta, event);
 	}
 
 	function getPointerPosition(
@@ -632,9 +710,17 @@
 			});
 			observer.observe(element);
 
+			if (axis === 'x') {
+				element.addEventListener('wheel', handleHorizontalScrollbarWheel, { passive: false });
+			}
+
 			return () => {
 				active = false;
 				observer.disconnect();
+
+				if (axis === 'x') {
+					element.removeEventListener('wheel', handleHorizontalScrollbarWheel);
+				}
 
 				if (axis === 'y') {
 					if (verticalTrackEl === element) verticalTrackEl = undefined;
@@ -647,6 +733,7 @@
 
 	const viewportAttachment: Attachment<HTMLDivElement> = (element) => {
 		viewportEl = element;
+		element.addEventListener('wheel', handleViewportWheel, { passive: false });
 
 		const resizeObserver = new ResizeObserver(() => requestMeasure());
 		// Plain Set is intentional: this collection drives observers, not rendering.
@@ -722,6 +809,7 @@
 		requestMeasure();
 
 		return () => {
+			element.removeEventListener('wheel', handleViewportWheel);
 			resizeObserver.disconnect();
 			mutationObserver.disconnect();
 			observedChildren.clear();

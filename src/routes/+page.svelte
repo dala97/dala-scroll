@@ -1,12 +1,14 @@
 <script lang="ts">
 	import '#lib/presets/dust.css';
 	import '#lib/presets/water.css';
+	import { onDestroy } from 'svelte';
 	import {
 		DalaScroll,
 		type DalaScrollAxis,
 		type DalaScrollMetrics,
 		type DalaScrollScrollbars,
-		type DalaScrollVisibility
+		type DalaScrollVisibility,
+		type DalaScrollWheelAxis
 	} from '#lib';
 
 	type PresetId = 'dust' | 'water';
@@ -24,15 +26,6 @@
 		scrollToEnd(axis?: DalaScrollAxis): void;
 	};
 
-	type ThumbVariant = {
-		id: string;
-		title: string;
-		description: string;
-		style: string;
-		thumbClass?: string;
-		scrollbarClass?: string;
-	};
-
 	type ThumbPreset = {
 		id: string;
 		label: string;
@@ -42,16 +35,26 @@
 		color: string;
 	};
 
-	const cardClass =
-		'flex min-w-0 flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5';
+	type CodeToken = {
+		text: string;
+		active?: boolean;
+	};
+
+	type PlaygroundControl = 'radius' | 'thickness' | 'opacity' | 'color' | 'preset';
+	type PresetControl = 'color' | 'speed' | 'grain' | 'track' | 'particles' | 'thickness' | 'square';
+	type ActiveHighlightScope = 'playground' | 'preset';
+
+	const codeNewline = '\n';
+
+	const cardClass = 'flex min-w-0 flex-col gap-4 border border-neutral-800 bg-neutral-900/60 p-5';
 	const buttonClass =
-		'rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-neutral-800';
+		'border border-neutral-700 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-neutral-800';
 	const playgroundActiveColor = '#22d3ee';
 
 	const rows: DemoItem[] = Array.from({ length: 24 }, (_, index) => ({
 		id: index + 1,
 		title: `Row ${String(index + 1).padStart(2, '0')}`,
-		description: 'A resizable item used to demonstrate vertical scrolling.'
+		description: 'Item.'
 	}));
 
 	const columns: DemoItem[] = Array.from({ length: 12 }, (_, index) => ({
@@ -63,57 +66,11 @@
 	const cells: DemoItem[] = Array.from({ length: 60 }, (_, index) => ({
 		id: index + 1,
 		title: `Cell ${index + 1}`,
-		description: 'Scrollable on both axes.'
+		description: 'Item.'
 	}));
 
 	const scrollbarOptions: DalaScrollScrollbars[] = ['native', 'custom', 'none'];
 	const visibilityOptions: DalaScrollVisibility[] = ['auto', 'always', 'hover', 'scroll'];
-
-	const thumbVariants: ThumbVariant[] = [
-		{
-			id: 'gradient',
-			title: 'Gradient',
-			description: '--dala-scroll-thumb-background',
-			style:
-				'--dala-scroll-thumb-opacity: 0.9; --dala-scroll-thumb-background: linear-gradient(180deg, #2dd4bf, #6366f1)'
-		},
-		{
-			id: 'outline',
-			title: 'Outline',
-			description: 'thumbClass · border',
-			style: '--dala-scroll-thumb-color: var(--color-teal-400); --dala-scroll-thumb-opacity: 0.15',
-			thumbClass: 'border-2 border-teal-400/70'
-		},
-		{
-			id: 'glow',
-			title: 'Glow',
-			description: 'thumbClass · shadow',
-			style: '--dala-scroll-thumb-color: var(--color-teal-400)',
-			thumbClass: 'shadow-[0_0_16px_rgba(45,212,191,0.85)]'
-		},
-		{
-			id: 'square',
-			title: 'Square',
-			description: '--dala-scroll-thumb-radius: 0',
-			style:
-				'--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-opacity: 0.8; --dala-scroll-thumb-color: var(--color-neutral-400)'
-		},
-		{
-			id: 'soft',
-			title: 'Soft',
-			description: '--dala-scroll-thumb-radius: 3px',
-			style:
-				'--dala-scroll-thumb-radius: 3px; --dala-scroll-thumb-opacity: 0.6; --dala-scroll-thumb-color: var(--color-neutral-400)'
-		},
-		{
-			id: 'desktop',
-			title: 'Desktop',
-			description: 'Square thumb · wide track',
-			style:
-				'--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-opacity: 1; --dala-scroll-thumb-color: var(--color-neutral-500); --dala-scroll-scrollbar-size: 0.875rem; --dala-scroll-scrollbar-inset: 0',
-			scrollbarClass: 'bg-neutral-800'
-		}
-	];
 
 	const thumbPresets: ThumbPreset[] = [
 		{ id: 'pill', label: 'Pill', radius: 20, opacity: 0.35, size: 10, color: '#d4d4d4' },
@@ -341,71 +298,6 @@
 		{ name: 'getMetrics()', description: 'Returns the latest DalaScrollMetrics snapshot.' }
 	];
 
-	const scrollbarVariables = [
-		{ name: '--dala-scroll-scrollbar-size', fallback: '0.625rem', description: 'Track thickness.' },
-		{
-			name: '--dala-scroll-scrollbar-inset',
-			fallback: '0.125rem',
-			description: 'Track inset from the viewport edge.'
-		},
-		{
-			name: '--dala-scroll-fade-duration',
-			fallback: '120ms',
-			description: 'Opacity transition duration.'
-		},
-		{
-			name: '--dala-scroll-focus-color',
-			fallback: 'currentColor',
-			description: 'Focus outline color.'
-		},
-		{
-			name: '--dala-scroll-thumb-color',
-			fallback: 'currentColor',
-			description: 'Thumb background color.'
-		},
-		{
-			name: '--dala-scroll-thumb-background',
-			fallback: 'unset',
-			description: 'Thumb background. Falls back to the color.'
-		},
-		{
-			name: '--dala-scroll-thumb-radius',
-			fallback: '999px',
-			description: 'Thumb corner radius. Use 0 for a square thumb.'
-		},
-		{ name: '--dala-scroll-thumb-opacity', fallback: '0.35', description: 'Thumb opacity.' },
-		{
-			name: '--dala-scroll-thumb-opacity-hover',
-			fallback: '0.55',
-			description: 'Thumb opacity while hovered or dragged.'
-		},
-		{
-			name: '--dala-scroll-stepper-size',
-			fallback: '1rem',
-			description: 'Size of the arrow buttons and the space reserved for them.'
-		},
-		{
-			name: '--dala-scroll-stepper-background',
-			fallback: 'transparent',
-			description: 'Background of the arrow buttons.'
-		},
-		{
-			name: '--dala-scroll-stepper-border',
-			fallback: '0',
-			description: 'Border shorthand of the arrow buttons.'
-		},
-		{
-			name: '--dala-scroll-stepper-color',
-			fallback: 'currentColor',
-			description: 'Color of the arrow glyphs.'
-		},
-		{
-			name: '--dala-scroll-corner-color',
-			fallback: 'transparent',
-			description: 'Corner background when both bars are present.'
-		}
-	];
-
 	let vertical = $state<ScrollApi>();
 	let horizontal = $state<ScrollApi>();
 	let both = $state<ScrollApi>();
@@ -416,18 +308,16 @@
 
 	let bothScrollbars = $state<DalaScrollScrollbars>('custom');
 	let bothVisibility = $state<DalaScrollVisibility>('auto');
+	let verticalScrolling = $state(false);
+	let horizontalScrolling = $state(false);
 	let bothScrolling = $state(false);
-
-	let stepApi = $state<ScrollApi>();
-	let stepMetrics = $state<DalaScrollMetrics>();
-	let trackVisibility = $state<DalaScrollVisibility>('always');
-	const stepAmount = 72;
+	let horizontalWheelAxis = $state<DalaScrollWheelAxis>('auto');
 
 	let thumbRadius = $state(20);
 	let thumbOpacity = $state(0.35);
 	let thumbScrollbarSize = $state(10);
 	let thumbColor = $state('#d4d4d4');
-	let playgroundActive = $state<'radius' | 'thickness' | 'opacity' | null>(null);
+	let playgroundActive = $state<PlaygroundControl | null>(null);
 
 	let activePreset = $state<PresetId>('dust');
 	let dustColor = $state('#7de8ff');
@@ -438,6 +328,89 @@
 	let waterColor = $state('#38bdf8');
 	let waterThickness = $state(14);
 	let waterSquare = $state(false);
+	let presetActive = $state<PresetControl | null>(null);
+
+	// Keep changed values highlighted briefly so quick clicks remain visible.
+	const activeHighlightMs = 300;
+	const activeHighlightStarts: Record<ActiveHighlightScope, number> = {
+		playground: 0,
+		preset: 0
+	};
+	const activeHighlightTimers: Record<
+		ActiveHighlightScope,
+		ReturnType<typeof setTimeout> | undefined
+	> = {
+		playground: undefined,
+		preset: undefined
+	};
+
+	function clearActiveHighlightTimer(scope: ActiveHighlightScope): void {
+		const timer = activeHighlightTimers[scope];
+		if (timer !== undefined) clearTimeout(timer);
+		activeHighlightTimers[scope] = undefined;
+	}
+
+	function activatePlayground(key: PlaygroundControl): void {
+		clearActiveHighlightTimer('playground');
+		activeHighlightStarts.playground = performance.now();
+		playgroundActive = key;
+	}
+
+	function releasePlayground(): void {
+		if (!playgroundActive) return;
+
+		clearActiveHighlightTimer('playground');
+		const elapsed = performance.now() - activeHighlightStarts.playground;
+		activeHighlightTimers.playground = setTimeout(
+			() => {
+				activeHighlightTimers.playground = undefined;
+				playgroundActive = null;
+			},
+			Math.max(0, activeHighlightMs - elapsed)
+		);
+	}
+
+	function flashPlayground(key: PlaygroundControl): void {
+		activatePlayground(key);
+		releasePlayground();
+	}
+
+	function activatePreset(key: PresetControl): void {
+		clearActiveHighlightTimer('preset');
+		activeHighlightStarts.preset = performance.now();
+		presetActive = key;
+	}
+
+	function releasePreset(): void {
+		if (!presetActive) return;
+
+		clearActiveHighlightTimer('preset');
+		const elapsed = performance.now() - activeHighlightStarts.preset;
+		activeHighlightTimers.preset = setTimeout(
+			() => {
+				activeHighlightTimers.preset = undefined;
+				presetActive = null;
+			},
+			Math.max(0, activeHighlightMs - elapsed)
+		);
+	}
+
+	function flashPreset(key: PresetControl): void {
+		activatePreset(key);
+		releasePreset();
+	}
+
+	function clearActiveControls(): void {
+		clearActiveHighlightTimer('playground');
+		clearActiveHighlightTimer('preset');
+		playgroundActive = null;
+		presetActive = null;
+	}
+
+	function releaseActiveControls(): void {
+		releasePlayground();
+		releasePreset();
+	}
 
 	let dustStyle = $derived(
 		`--dala-scroll-dust-color: ${dustColor}; --dala-scroll-dust-speed: ${dustSpeed}s; --dala-scroll-dust-grain: ${dustGrain}px`
@@ -452,35 +425,77 @@
 			: `dala-scroll-preset-water${waterSquare ? ' dala-scroll-preset-water--square' : ''}`
 	);
 
-	let dustSnippet = $derived(`<script lang="ts">
-	import { DalaScroll } from 'dala-scroll';
-	import 'dala-scroll/presets/dust.css';
-\x3C/script>
-
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	class="${presetRootClass} h-64"
-	style="${dustStyle}"
->
-	<p>Content</p>
-</DalaScroll>`);
-
-	let waterSnippet = $derived(`<script lang="ts">
-	import { DalaScroll } from 'dala-scroll';
-	import 'dala-scroll/presets/water.css';
-\x3C/script>
-
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	class="${presetRootClass} h-64"
-	style="${waterStyle}"
->
-	<p>Content</p>
-</DalaScroll>`);
-
-	let presetSnippet = $derived(activePreset === 'dust' ? dustSnippet : waterSnippet);
+	let presetCodeLines = $derived<CodeToken[][]>(
+		activePreset === 'dust'
+			? [
+					[{ text: '<script lang="ts">' }],
+					[{ text: "  import { DalaScroll } from 'dala-scroll';" }],
+					[{ text: "  import 'dala-scroll/presets/dust.css';" }],
+					[{ text: '\x3C/script>' }],
+					[{ text: '' }],
+					[{ text: '<DalaScroll' }],
+					[{ text: '  scrollbars="custom"' }],
+					[{ text: '  visibility="always"' }],
+					[
+						{ text: '  class="' },
+						{
+							text: `${presetRootClass} h-64`,
+							active: presetActive === 'track' || presetActive === 'particles'
+						},
+						{ text: '"' }
+					],
+					[{ text: '  style="' }],
+					[
+						{ text: '    --dala-scroll-dust-color: ' },
+						{ text: dustColor, active: presetActive === 'color' },
+						{ text: ';' }
+					],
+					[
+						{ text: '    --dala-scroll-dust-speed: ' },
+						{ text: `${dustSpeed}s`, active: presetActive === 'speed' },
+						{ text: ';' }
+					],
+					[
+						{ text: '    --dala-scroll-dust-grain: ' },
+						{ text: `${dustGrain}px`, active: presetActive === 'grain' },
+						{ text: ';' }
+					],
+					[{ text: '  "' }],
+					[{ text: '>' }],
+					[{ text: '  <p>Content</p>' }],
+					[{ text: '</DalaScroll>' }]
+				]
+			: [
+					[{ text: '<script lang="ts">' }],
+					[{ text: "  import { DalaScroll } from 'dala-scroll';" }],
+					[{ text: "  import 'dala-scroll/presets/water.css';" }],
+					[{ text: '\x3C/script>' }],
+					[{ text: '' }],
+					[{ text: '<DalaScroll' }],
+					[{ text: '  scrollbars="custom"' }],
+					[{ text: '  visibility="always"' }],
+					[
+						{ text: '  class="' },
+						{ text: `${presetRootClass} h-64`, active: presetActive === 'square' },
+						{ text: '"' }
+					],
+					[{ text: '  style="' }],
+					[
+						{ text: '    --dala-scroll-water-color: ' },
+						{ text: waterColor, active: presetActive === 'color' },
+						{ text: ';' }
+					],
+					[
+						{ text: '    --dala-scroll-water-thickness: ' },
+						{ text: `${waterThickness}px`, active: presetActive === 'thickness' },
+						{ text: ';' }
+					],
+					[{ text: '  "' }],
+					[{ text: '>' }],
+					[{ text: '  <p>Content</p>' }],
+					[{ text: '</DalaScroll>' }]
+				]
+	);
 
 	function presetTabClass(active: boolean): string {
 		return active
@@ -492,6 +507,54 @@
 	let horizontalProgress = $derived(Math.round((horizontalMetrics?.progressX ?? 0) * 100));
 	let bothProgressY = $derived(Math.round((bothMetrics?.progressY ?? 0) * 100));
 	let bothProgressX = $derived(Math.round((bothMetrics?.progressX ?? 0) * 100));
+
+	function progressBadgeClass(scrolling: boolean): string {
+		return `rounded-full px-2.5 py-1 text-xs transition-colors ${
+			scrolling ? 'bg-teal-400/15 text-teal-300' : 'bg-neutral-800 text-neutral-300'
+		}`;
+	}
+
+	// Keep the active badge visible long enough to be noticed when scrollend fires immediately.
+	const scrollFeedbackMs = 250;
+	const scrollFeedbackStarts: Record<string, number> = {};
+	const scrollFeedbackTimers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
+
+	function clearScrollFeedbackTimer(key: string): void {
+		const timer = scrollFeedbackTimers[key];
+		if (timer !== undefined) clearTimeout(timer);
+		scrollFeedbackTimers[key] = undefined;
+	}
+
+	function beginScrollFeedback(key: string, setScrolling: (value: boolean) => void): void {
+		clearScrollFeedbackTimer(key);
+		scrollFeedbackStarts[key] = performance.now();
+		setScrolling(true);
+	}
+
+	function finishScrollFeedback(key: string, setScrolling: (value: boolean) => void): void {
+		clearScrollFeedbackTimer(key);
+		const elapsed = performance.now() - (scrollFeedbackStarts[key] ?? 0);
+		const delay = Math.max(0, scrollFeedbackMs - elapsed);
+
+		scrollFeedbackTimers[key] = setTimeout(() => {
+			scrollFeedbackTimers[key] = undefined;
+			setScrolling(false);
+		}, delay);
+	}
+
+	onDestroy(() => {
+		for (const timer of Object.values(scrollFeedbackTimers)) {
+			if (timer !== undefined) clearTimeout(timer);
+		}
+		for (const timer of Object.values(activeHighlightTimers)) {
+			if (timer !== undefined) clearTimeout(timer);
+		}
+	});
+
+	let verticalProgressClass = $derived(progressBadgeClass(verticalScrolling));
+	let horizontalProgressClass = $derived(progressBadgeClass(horizontalScrolling));
+	let bothProgressYClass = $derived(progressBadgeClass(bothScrolling));
+	let bothProgressXClass = $derived(progressBadgeClass(bothScrolling));
 
 	let playgroundStyle = $derived(
 		`--dala-scroll-thumb-radius: ${thumbRadius}px; --dala-scroll-thumb-opacity: ${thumbOpacity}; --dala-scroll-thumb-color: ${thumbColor}; --dala-scroll-scrollbar-size: ${thumbScrollbarSize}px`
@@ -507,25 +570,50 @@
 		return `${playgroundStyle}; ${overrides.join('; ')}`;
 	});
 
-	let playgroundSnippet = $derived(`<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	style="${playgroundStyle}"
->
-	<p>Content</p>
-</DalaScroll>`);
+	let playgroundCodeLines = $derived<CodeToken[][]>([
+		[{ text: '<DalaScroll' }],
+		[{ text: '  scrollbars="custom"' }],
+		[{ text: '  visibility="always"' }],
+		[{ text: '  style="' }],
+		[
+			{ text: '    --dala-scroll-thumb-radius: ' },
+			{
+				text: `${thumbRadius}px`,
+				active: playgroundActive === 'radius' || playgroundActive === 'preset'
+			},
+			{ text: ';' }
+		],
+		[
+			{ text: '    --dala-scroll-thumb-opacity: ' },
+			{
+				text: thumbOpacity.toFixed(2),
+				active: playgroundActive === 'opacity' || playgroundActive === 'preset'
+			},
+			{ text: ';' }
+		],
+		[
+			{ text: '    --dala-scroll-thumb-color: ' },
+			{
+				text: thumbColor,
+				active: playgroundActive === 'color' || playgroundActive === 'preset'
+			},
+			{ text: ';' }
+		],
+		[
+			{ text: '    --dala-scroll-scrollbar-size: ' },
+			{
+				text: `${thumbScrollbarSize}px`,
+				active: playgroundActive === 'thickness' || playgroundActive === 'preset'
+			},
+			{ text: ';' }
+		],
+		[{ text: '  "' }],
+		[{ text: '>' }],
+		[{ text: '  <p>Content</p>' }],
+		[{ text: '</DalaScroll>' }]
+	]);
 
-	const trackSnippet = `<!-- Persistent track with a styled rail -->
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	scrollbarClass="bg-neutral-800"
-	style="--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400); --dala-scroll-scrollbar-size: 0.75rem; --dala-scroll-scrollbar-inset: 0.25rem"
->
-	<p>Content</p>
-</DalaScroll>
-
-<!-- Arrow buttons at the ends of the track -->
+	const stepperSnippet = `<!-- Arrow buttons at the ends of the track -->
 <DalaScroll
 	scrollbars="custom"
 	visibility="always"
@@ -533,21 +621,7 @@
 	style="--dala-scroll-scrollbar-size: 1.25rem; --dala-scroll-stepper-size: 1.25rem; --dala-scroll-stepper-background: var(--color-neutral-700); --dala-scroll-stepper-border: 1px solid var(--color-neutral-500); --dala-scroll-stepper-color: var(--color-neutral-200)"
 >
 	<p>Content</p>
-</DalaScroll>
-
-<!-- Custom controls above and below the area -->
-<button
-	disabled={metrics?.atStartY}
-	onclick={() => scroll?.scrollBy({ top: -72, behavior: 'smooth' })}
->
-	Up
-</button>
-<DalaScroll bind:this={scroll} bind:metrics scrollbars="custom" visibility="always">
-	<p>Content</p>
-</DalaScroll>
-<button disabled={metrics?.atEndY} onclick={() => scroll?.scrollBy({ top: 72, behavior: 'smooth' })}>
-	Down
-</button>`;
+</DalaScroll>`;
 
 	function applyPreset(preset: ThumbPreset): void {
 		thumbRadius = preset.radius;
@@ -566,9 +640,20 @@
 </svelte:head>
 
 <svelte:window
-	onpointerup={() => (playgroundActive = null)}
-	onpointercancel={() => (playgroundActive = null)}
+	onpointerup={releaseActiveControls}
+	onpointercancel={clearActiveControls}
+	onblur={clearActiveControls}
 />
+
+{#snippet formattedCode(lines: CodeToken[][], label: string)}
+	<pre
+		class="formatted-code min-w-0 overflow-x-auto bg-neutral-950 p-4 text-[0.7rem] leading-relaxed text-neutral-300"
+		aria-label={label}><code
+			>{#each lines as line, lineIndex (lineIndex)}{#each line as token, tokenIndex (tokenIndex)}<span
+						class={token.active ? 'code-value-active' : ''}>{token.text}</span
+					>{/each}{#if lineIndex < lines.length - 1}{codeNewline}{/if}{/each}</code
+		></pre>
+{/snippet}
 
 <div class="min-h-dvh bg-neutral-950 text-neutral-100 antialiased">
 	<main class="mx-auto flex max-w-5xl flex-col gap-14 px-6 py-16">
@@ -579,26 +664,23 @@
 					A headless scroll area for Svelte 5
 				</h1>
 				<p class="max-w-2xl text-sm leading-relaxed text-neutral-400">
-					One component, snippets for content, bindable scroll state, and optional custom
-					scrollbars. Native scrolling, scroll anchoring, and keyboard support stay intact.
+					A drop-in component to give your scrollbar a fresh style, with optional customizations.
+					Native scrolling, scroll anchoring, and keyboard support remain intact.
 				</p>
 			</div>
 
 			<nav aria-label="On this page" class="flex flex-wrap gap-x-5 gap-y-2 text-xs">
+				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#playground">
+					Playground
+				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#examples">
 					Examples
 				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#presets">
 					Presets
 				</a>
-				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#thumb-styles">
-					Thumb styles
-				</a>
-				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#playground">
-					Playground
-				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#track-controls">
-					Track &amp; controls
+					Stepper
 				</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#modes">Modes</a>
 				<a class="text-neutral-400 transition-colors hover:text-teal-300" href="#keyboard">
@@ -610,21 +692,28 @@
 		<section id="playground" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
 			<div class="flex flex-col gap-1">
 				<h2 class="text-lg font-medium">Thumb playground</h2>
-				<p class="text-sm text-neutral-400">
-					Adjust the radius, thickness, opacity, and color. The preview updates live, and the thumb
-					highlights in cyan while you move a control. The generated style string is ready to copy.
-				</p>
+				<p class="text-sm text-neutral-400">Adjust the radius, thickness, opacity, color, etc.</p>
 			</div>
 
 			<article
-				class="grid grid-cols-1 gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+				class="grid grid-cols-1 gap-6 border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
 			>
 				<div class="flex flex-col gap-5">
 					<div class="flex flex-col gap-2">
-						<span class="text-xs font-medium text-neutral-400">Presets</span>
+						<span class="text-xs font-medium text-neutral-400">Rounded</span>
 						<div class="flex flex-wrap gap-2">
 							{#each thumbPresets as preset (preset.id)}
-								<button type="button" class={buttonClass} onclick={() => applyPreset(preset)}>
+								<button
+									type="button"
+									class={buttonClass}
+									onclick={() => {
+										applyPreset(preset);
+										flashPlayground('preset');
+									}}
+									onpointerdown={() => activatePlayground('preset')}
+									onkeydown={() => activatePlayground('preset')}
+									onkeyup={releasePlayground}
+								>
 									{preset.label}
 								</button>
 							{/each}
@@ -642,9 +731,11 @@
 							max="20"
 							step="1"
 							bind:value={thumbRadius}
-							onpointerdown={() => (playgroundActive = 'radius')}
-							onkeydown={() => (playgroundActive = 'radius')}
-							onkeyup={() => (playgroundActive = null)}
+							oninput={() => activatePlayground('radius')}
+							onchange={() => flashPlayground('radius')}
+							onpointerdown={() => activatePlayground('radius')}
+							onkeydown={() => activatePlayground('radius')}
+							onkeyup={releasePlayground}
 							class="accent-teal-400"
 						/>
 					</label>
@@ -660,9 +751,11 @@
 							max="20"
 							step="1"
 							bind:value={thumbScrollbarSize}
-							onpointerdown={() => (playgroundActive = 'thickness')}
-							onkeydown={() => (playgroundActive = 'thickness')}
-							onkeyup={() => (playgroundActive = null)}
+							oninput={() => activatePlayground('thickness')}
+							onchange={() => flashPlayground('thickness')}
+							onpointerdown={() => activatePlayground('thickness')}
+							onkeydown={() => activatePlayground('thickness')}
+							onkeyup={releasePlayground}
 							class="accent-teal-400"
 						/>
 					</label>
@@ -678,9 +771,11 @@
 							max="1"
 							step="0.05"
 							bind:value={thumbOpacity}
-							onpointerdown={() => (playgroundActive = 'opacity')}
-							onkeydown={() => (playgroundActive = 'opacity')}
-							onkeyup={() => (playgroundActive = null)}
+							oninput={() => activatePlayground('opacity')}
+							onchange={() => flashPlayground('opacity')}
+							onpointerdown={() => activatePlayground('opacity')}
+							onkeydown={() => activatePlayground('opacity')}
+							onkeyup={releasePlayground}
 							class="accent-teal-400"
 						/>
 					</label>
@@ -692,7 +787,9 @@
 							<input
 								type="color"
 								bind:value={thumbColor}
-								class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+								oninput={() => activatePlayground('color')}
+								onchange={() => flashPlayground('color')}
+								class="h-8 w-12 cursor-pointer bg-transparent"
 							/>
 						</span>
 					</label>
@@ -710,7 +807,7 @@
 					>
 						<ul class="flex flex-col gap-2">
 							{#each rows as row (row.id)}
-								<li class="rounded-lg bg-neutral-900 px-3 py-2">
+								<li class="bg-neutral-900 px-3 py-2">
 									<p class="text-sm font-medium">{row.title}</p>
 									<p class="text-xs text-neutral-400">{row.description}</p>
 								</li>
@@ -718,30 +815,24 @@
 						</ul>
 					</DalaScroll>
 
-					<pre
-						class="min-w-0 overflow-x-auto bg-neutral-950 p-4 text-[0.7rem] leading-relaxed text-neutral-300"><code
-							>{playgroundSnippet}</code
-						></pre>
+					{@render formattedCode(playgroundCodeLines, 'Generated DalaScroll code')}
 				</div>
 			</article>
 		</section>
 		<section id="examples" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
 			<div class="flex flex-col gap-1">
 				<h2 class="text-lg font-medium">Live examples</h2>
-				<p class="text-sm text-neutral-400">
-					Every panel below is a real DalaScroll instance. Bindings update from native scroll
-					events, so the percentages and metrics move while you drag, wheel, or use the keyboard.
-				</p>
+				<p class="text-sm text-neutral-400">Demo in vertical, horizontal, and both orientations.</p>
 			</div>
 
-			<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+			<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_2fr]">
 				<article class={cardClass}>
 					<div class="flex items-start justify-between gap-4">
 						<div>
-							<h3 class="font-medium">Vertical</h3>
+							<h3 class="font-medium text-teal-400">Vertical</h3>
 							<p class="text-xs text-neutral-400">Custom scrollbar · always visible</p>
 						</div>
-						<span class="rounded-full bg-neutral-800 px-2.5 py-1 text-xs text-neutral-300">
+						<span class={verticalProgressClass}>
 							{verticalProgress}%
 						</span>
 					</div>
@@ -753,12 +844,16 @@
 						scrollbars="custom"
 						visibility="always"
 						scrollbarLabels={{ vertical: 'Example row list' }}
-						class="h-64 rounded-xl border border-neutral-800 bg-neutral-950"
+						onscrollstart={() =>
+							beginScrollFeedback('vertical', (value) => (verticalScrolling = value))}
+						onscrollend={() =>
+							finishScrollFeedback('vertical', (value) => (verticalScrolling = value))}
+						class="h-64 border border-neutral-800 bg-neutral-950"
 						viewportClass="p-3"
 					>
 						<ul class="flex flex-col gap-2">
 							{#each rows as row (row.id)}
-								<li class="rounded-lg bg-neutral-900 px-3 py-2">
+								<li class="bg-neutral-900 px-3 py-2">
 									<p class="text-sm font-medium">{row.title}</p>
 									<p class="text-xs text-neutral-400">{row.description}</p>
 								</li>
@@ -787,10 +882,14 @@
 				<article class={cardClass}>
 					<div class="flex items-start justify-between gap-4">
 						<div>
-							<h3 class="font-medium">Horizontal</h3>
-							<p class="text-xs text-neutral-400">Native scrollbar · OS-controlled</p>
+							<h3 class="font-medium text-teal-400">Horizontal</h3>
+							<p class="text-xs text-neutral-400">
+								Native scrollbar · <code class="text-neutral-300">
+									wheelAxis="{horizontalWheelAxis}"
+								</code>
+							</p>
 						</div>
-						<span class="rounded-full bg-neutral-800 px-2.5 py-1 text-xs text-neutral-300">
+						<span class={horizontalProgressClass}>
 							{horizontalProgress}%
 						</span>
 					</div>
@@ -800,13 +899,18 @@
 						bind:metrics={horizontalMetrics}
 						orientation="horizontal"
 						scrollbars="native"
-						class="h-48 rounded-xl border border-neutral-800 bg-neutral-950"
+						wheelAxis={horizontalWheelAxis}
+						onscrollstart={() =>
+							beginScrollFeedback('horizontal', (value) => (horizontalScrolling = value))}
+						onscrollend={() =>
+							finishScrollFeedback('horizontal', (value) => (horizontalScrolling = value))}
+						class="h-48 border border-neutral-800 bg-neutral-950"
 						viewportClass="p-3"
 					>
 						<div class="flex h-full snap-x gap-3">
 							{#each columns as column (column.id)}
 								<div
-									class="flex w-40 shrink-0 snap-start flex-col justify-between rounded-lg bg-neutral-900 p-3"
+									class="flex w-40 shrink-0 snap-start flex-col justify-between bg-neutral-900 p-3"
 								>
 									<p class="text-sm font-medium">{column.title}</p>
 									<p class="text-xs text-neutral-400">{column.description}</p>
@@ -819,11 +923,12 @@
 					</DalaScroll>
 
 					<p class="text-xs leading-relaxed text-neutral-500">
-						On platforms with non-interactive overlay bars, native bars are an indicator only. Use
-						<code class="text-neutral-300">custom</code> when pointer dragging is required.
+						With <code class="text-neutral-300">wheelAxis="auto"</code>, vertical wheel input
+						scrolls horizontally without holding <code class="text-neutral-300">Shift</code>, and
+						releases at edges so the page keeps scrolling.
 					</p>
 
-					<div class="flex flex-wrap gap-2">
+					<div class="flex flex-wrap items-center gap-2">
 						<button
 							type="button"
 							class={buttonClass}
@@ -834,6 +939,15 @@
 						<button type="button" class={buttonClass} onclick={() => horizontal?.scrollToEnd('x')}>
 							End
 						</button>
+						<button
+							type="button"
+							class={buttonClass}
+							aria-pressed={horizontalWheelAxis === 'auto'}
+							onclick={() =>
+								(horizontalWheelAxis = horizontalWheelAxis === 'auto' ? 'native' : 'auto')}
+						>
+							Wheel: {horizontalWheelAxis}
+						</button>
 					</div>
 				</article>
 			</div>
@@ -841,7 +955,7 @@
 			<article class={cardClass}>
 				<div class="flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<h3 class="font-medium">Both axes</h3>
+						<h3 class="font-medium text-teal-400">Both axes</h3>
 						<p class="text-xs text-neutral-400">Grid content with a customizable scrollbar pair</p>
 					</div>
 
@@ -858,7 +972,7 @@
 							<span class="text-neutral-400">Scrollbars</span>
 							<select
 								bind:value={bothScrollbars}
-								class="rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1"
+								class="border border-neutral-700 bg-neutral-900 px-2 py-1"
 							>
 								{#each scrollbarOptions as option (option)}
 									<option value={option}>{option}</option>
@@ -871,7 +985,7 @@
 							<select
 								bind:value={bothVisibility}
 								disabled={bothScrollbars !== 'custom'}
-								class="rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1 disabled:opacity-40"
+								class="border border-neutral-700 bg-neutral-900 px-2 py-1 disabled:opacity-40"
 							>
 								{#each visibilityOptions as option (option)}
 									<option value={option}>{option}</option>
@@ -888,14 +1002,14 @@
 					scrollbars={bothScrollbars}
 					visibility={bothVisibility}
 					scrollbarLabels={{ vertical: 'Grid rows', horizontal: 'Grid columns' }}
-					onscrollstart={() => (bothScrolling = true)}
-					onscrollend={() => (bothScrolling = false)}
-					class="h-72 rounded-xl border border-neutral-800 bg-neutral-950"
+					onscrollstart={() => beginScrollFeedback('both', (value) => (bothScrolling = value))}
+					onscrollend={() => finishScrollFeedback('both', (value) => (bothScrolling = value))}
+					class="h-72 border border-neutral-800 bg-neutral-950"
 					viewportClass="p-3"
 				>
-					<div class="grid w-max grid-cols-6 gap-2">
+					<div class="grid w-350 grid-cols-6 gap-2">
 						{#each cells as cell (cell.id)}
-							<div class="w-32 rounded-lg bg-neutral-900 p-3">
+							<div class="w-32 bg-neutral-900 p-3">
 								<p class="text-sm font-medium">{cell.title}</p>
 								<p class="text-xs text-neutral-400">{cell.description}</p>
 							</div>
@@ -940,8 +1054,8 @@
 
 				<div class="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-400">
 					<p>
-						Vertical <span class="text-neutral-200">{bothProgressY}%</span>
-						· Horizontal <span class="text-neutral-200">{bothProgressX}%</span>
+						Vertical <span class={bothProgressYClass}>{bothProgressY}%</span>
+						· Horizontal <span class={bothProgressXClass}>{bothProgressX}%</span>
 					</p>
 					<div class="flex flex-wrap gap-2">
 						<button type="button" class={buttonClass} onclick={() => both?.scrollToStart('y')}>
@@ -967,23 +1081,9 @@
 			<div class="flex flex-wrap items-start justify-between gap-4">
 				<div class="flex flex-col gap-1">
 					<h2 class="text-lg font-medium">Presets</h2>
-					{#if activePreset === 'dust'}
-						<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
-							An optional granular theme with translucent glass tracks and drifting dust fragments.
-							Import the stylesheet, add
-							<code class="text-neutral-200">dala-scroll-preset-dust</code> to the root, and add
-							<code class="text-neutral-200">dala-scroll-preset-dust--no-track</code> to hide the
-							rail and keep only the thumb. Recolor the fragments with
-							<code class="text-neutral-200">--dala-scroll-dust-color</code>.
-						</p>
-					{:else}
-						<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
-							A gooey water theme with a hidden track and a spring-driven thumb. Import the
-							stylesheet, add <code class="text-neutral-200">dala-scroll-preset-water</code> to the
-							root, and recolor the drops with
-							<code class="text-neutral-200">--dala-scroll-water-color</code>.
-						</p>
-					{/if}
+					<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
+						Choose the styles of your preference.
+					</p>
 				</div>
 
 				<div
@@ -1011,7 +1111,7 @@
 			</div>
 
 			<article
-				class="grid grid-cols-1 gap-6 rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+				class="grid grid-cols-1 gap-6 border border-neutral-800 bg-neutral-900/60 p-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
 			>
 				<div class="flex flex-col gap-5">
 					{#if activePreset === 'dust'}
@@ -1022,7 +1122,9 @@
 								<input
 									type="color"
 									bind:value={dustColor}
-									class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+									oninput={() => activatePreset('color')}
+									onchange={() => flashPreset('color')}
+									class="h-8 w-12 cursor-pointer bg-transparent"
 								/>
 							</span>
 						</label>
@@ -1038,6 +1140,11 @@
 								max="18"
 								step="1"
 								bind:value={dustSpeed}
+								oninput={() => activatePreset('speed')}
+								onchange={() => flashPreset('speed')}
+								onpointerdown={() => activatePreset('speed')}
+								onkeydown={() => activatePreset('speed')}
+								onkeyup={releasePreset}
 								class="accent-teal-400"
 							/>
 						</label>
@@ -1053,18 +1160,39 @@
 								max="96"
 								step="2"
 								bind:value={dustGrain}
+								oninput={() => activatePreset('grain')}
+								onchange={() => flashPreset('grain')}
+								onpointerdown={() => activatePreset('grain')}
+								onkeydown={() => activatePreset('grain')}
+								onkeyup={releasePreset}
 								class="accent-teal-400"
 							/>
 						</label>
 
 						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
 							<span>Show track</span>
-							<input type="checkbox" bind:checked={dustTrack} class="h-4 w-4 accent-teal-400" />
+							<input
+								type="checkbox"
+								bind:checked={dustTrack}
+								onchange={() => flashPreset('track')}
+								onpointerdown={() => activatePreset('track')}
+								onkeydown={() => activatePreset('track')}
+								onkeyup={releasePreset}
+								class="size-4 accent-teal-400"
+							/>
 						</label>
 
 						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
 							<span>Show particles</span>
-							<input type="checkbox" bind:checked={dustParticles} class="h-4 w-4 accent-teal-400" />
+							<input
+								type="checkbox"
+								bind:checked={dustParticles}
+								onchange={() => flashPreset('particles')}
+								onpointerdown={() => activatePreset('particles')}
+								onkeydown={() => activatePreset('particles')}
+								onkeyup={releasePreset}
+								class="size-4 accent-teal-400"
+							/>
 						</label>
 					{:else}
 						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
@@ -1074,7 +1202,9 @@
 								<input
 									type="color"
 									bind:value={waterColor}
-									class="h-8 w-12 cursor-pointer rounded-md border border-neutral-700 bg-transparent"
+									oninput={() => activatePreset('color')}
+									onchange={() => flashPreset('color')}
+									class="h-8 w-12 cursor-pointer bg-transparent"
 								/>
 							</span>
 						</label>
@@ -1090,49 +1220,47 @@
 								max="20"
 								step="1"
 								bind:value={waterThickness}
+								oninput={() => activatePreset('thickness')}
+								onchange={() => flashPreset('thickness')}
+								onpointerdown={() => activatePreset('thickness')}
+								onkeydown={() => activatePreset('thickness')}
+								onkeyup={releasePreset}
 								class="accent-teal-400"
 							/>
 						</label>
 
 						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
 							<span>Square ends</span>
-							<input type="checkbox" bind:checked={waterSquare} class="h-4 w-4 accent-teal-400" />
+							<input
+								type="checkbox"
+								bind:checked={waterSquare}
+								onchange={() => flashPreset('square')}
+								onpointerdown={() => activatePreset('square')}
+								onkeydown={() => activatePreset('square')}
+								onkeyup={releasePreset}
+								class="h-4 w-4 accent-teal-400"
+							/>
 						</label>
 					{/if}
 
-					<pre
-						class="min-w-0 overflow-x-auto bg-neutral-950 p-4 text-[0.7rem] leading-relaxed text-neutral-300"><code
-							>{presetSnippet}</code
-						></pre>
+					{@render formattedCode(presetCodeLines, 'Generated preset code')}
 				</div>
 
-				<div
-					class="flex min-w-0 flex-col gap-3 rounded-xl border border-neutral-800 bg-neutral-950 p-4"
-				>
-					{#if activePreset === 'dust'}
-						<p class="text-xs text-neutral-400">
-							Scroll in either direction, or drag a bar. Fragments drift along each axis and glow
-							stronger while hovered or dragged.
-						</p>
-					{:else}
-						<p class="text-xs text-neutral-400">
-							Scroll or drag a bar to stretch the drop and shed trailing droplets. They merge back
-							into the thumb when scrolling stops.
-						</p>
-					{/if}
+				<div class="flex justify-center min-w-0 flex-col gap-3 border border-neutral-800 bg-neutral-950 p-4">
+					<p class="text-xs text-neutral-400 italic">Scroll in either direction, or drag a bar.</p>
 
 					<DalaScroll
 						orientation="both"
 						scrollbars="custom"
 						visibility="always"
 						scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
-						class="{presetRootClass} h-72 rounded-xl border border-neutral-800 bg-neutral-950"
+						class="{presetRootClass} h-72 border border-neutral-800 bg-neutral-950"
 						viewportClass="p-3"
 						style={presetStyle}
 					>
 						<div class="grid w-max grid-cols-5 gap-2">
 							{#each cells as cell (cell.id)}
-								<div class="w-32 rounded-lg bg-neutral-900 p-3">
+								<div class="w-32 bg-neutral-900 p-3">
 									<p class="text-sm font-medium">{cell.title}</p>
 									<p class="text-xs text-neutral-400">{cell.description}</p>
 								</div>
@@ -1143,137 +1271,15 @@
 			</article>
 		</section>
 
-		<section id="thumb-styles" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
-			<div class="flex flex-col gap-1">
-				<h2 class="text-lg font-medium">Thumb styles</h2>
-				<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
-					Background and radius come from CSS custom properties because the component owns those
-					styles. Borders, shadows, and filters come from <code class="text-neutral-200">
-						thumbClass
-					</code>. The square and desktop examples show that a large pill is not the only option.
-				</p>
-			</div>
-
-			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{#each thumbVariants as variant (variant.id)}
-					<article class={cardClass}>
-						<div>
-							<h3 class="font-medium">{variant.title}</h3>
-							<p class="font-mono text-[0.7rem] leading-relaxed text-neutral-400">
-								{variant.description}
-							</p>
-						</div>
-
-						<DalaScroll
-							orientation="vertical"
-							scrollbars="custom"
-							visibility="always"
-							scrollbarLabels={{ vertical: `${variant.title} example` }}
-							class="h-48 rounded-xl border border-neutral-800 bg-neutral-950"
-							viewportClass="p-3"
-							style={variant.style}
-							thumbClass={variant.thumbClass}
-							scrollbarClass={variant.scrollbarClass}
-						>
-							<ul class="flex flex-col gap-2">
-								{#each rows as row (row.id)}
-									<li class="rounded-lg bg-neutral-900 px-3 py-2">
-										<p class="text-sm font-medium">{row.title}</p>
-										<p class="text-xs text-neutral-400">{row.description}</p>
-									</li>
-								{/each}
-							</ul>
-						</DalaScroll>
-					</article>
-				{/each}
-			</div>
-
-			<details class="rounded-2xl border border-neutral-800 bg-neutral-900/40">
-				<summary class="cursor-pointer px-5 py-4 text-sm font-medium">
-					CSS variable reference
-				</summary>
-				<div class="min-w-0 overflow-x-auto border-t border-neutral-800">
-					<table class="w-full min-w-136 text-left text-xs">
-						<thead class="text-neutral-400">
-							<tr>
-								<th class="px-5 py-2 font-medium">Property</th>
-								<th class="px-5 py-2 font-medium">Default</th>
-								<th class="px-5 py-2 font-medium">Description</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each scrollbarVariables as variable (variable.name)}
-								<tr class="border-t border-neutral-800/70">
-									<td class="px-5 py-2 font-mono text-neutral-200">{variable.name}</td>
-									<td class="px-5 py-2 font-mono text-neutral-400">{variable.fallback}</td>
-									<td class="px-5 py-2 text-neutral-400">{variable.description}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</details>
-		</section>
-
 		<section id="track-controls" class="flex min-w-0 scroll-mt-8 flex-col gap-6">
 			<div class="flex flex-col gap-1">
-				<h2 class="text-lg font-medium">Track and controls</h2>
+				<h2 class="text-lg font-medium">Stepper</h2>
 				<p class="max-w-3xl text-sm leading-relaxed text-neutral-400">
-					The track is a regular element, so <code class="text-neutral-200">scrollbarClass</code>
-					can give it a rail, border, or radius. Keep it on screen with
-					<code class="text-neutral-200">visibility="always"</code>. Use
-					<code class="text-neutral-200">stepper="arrows"</code> for classic arrow buttons at the ends
-					of the track, or compose your own controls above and below the area.
+					Use stepper="arrows" for classic arrow buttons at the ends of the track.
 				</p>
 			</div>
 
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<article class={cardClass}>
-					<div class="flex flex-wrap items-start justify-between gap-3">
-						<div>
-							<h3 class="font-medium">Styled track</h3>
-							<p class="text-xs text-neutral-400">scrollbarClass · persistent rail</p>
-						</div>
-						<label class="flex items-center gap-2 text-xs">
-							<span class="text-neutral-400">Visibility</span>
-							<select
-								bind:value={trackVisibility}
-								class="rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1"
-							>
-								{#each visibilityOptions as option (option)}
-									<option value={option}>{option}</option>
-								{/each}
-							</select>
-						</label>
-					</div>
-
-					<DalaScroll
-						orientation="vertical"
-						scrollbars="custom"
-						visibility={trackVisibility}
-						scrollbarLabels={{ vertical: 'Styled track example' }}
-						class="h-56 rounded-xl border border-neutral-800 bg-neutral-950"
-						viewportClass="p-3"
-						scrollbarClass="bg-neutral-800"
-						style="--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400); --dala-scroll-scrollbar-size: 0.75rem; --dala-scroll-scrollbar-inset: 0.25rem"
-					>
-						<ul class="flex flex-col gap-2">
-							{#each rows as row (row.id)}
-								<li class="rounded-lg bg-neutral-900 px-3 py-2">
-									<p class="text-sm font-medium">{row.title}</p>
-									<p class="text-xs text-neutral-400">{row.description}</p>
-								</li>
-							{/each}
-						</ul>
-					</DalaScroll>
-
-					<p class="text-xs leading-relaxed text-neutral-500">
-						The rail is a background on the track, while the thumb keeps its own color and radius
-						from the custom properties. <code class="text-neutral-300">always</code> keeps the rail visible
-						while the axis can scroll.
-					</p>
-				</article>
-
 				<article class={cardClass}>
 					<div>
 						<h3 class="font-medium">Retro stepper</h3>
@@ -1286,14 +1292,14 @@
 						visibility="always"
 						stepper="arrows"
 						scrollbarLabels={{ vertical: 'Retro stepper example' }}
-						class="h-56 rounded-xl border border-neutral-800 bg-neutral-950"
+						class="h-56 border border-neutral-800 bg-neutral-950"
 						viewportClass="p-3"
 						scrollbarClass="bg-neutral-800"
 						style="--dala-scroll-scrollbar-size: 0.75rem; --dala-scroll-scrollbar-inset: 0; --dala-scroll-stepper-size: 1.25rem; --dala-scroll-stepper-background: var(--color-neutral-700); --dala-scroll-stepper-border: 1px solid var(--color-neutral-500); --dala-scroll-stepper-color: var(--color-neutral-200); --dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400); --dala-scroll-thumb-opacity: 1"
 					>
 						<ul class="flex flex-col gap-2">
 							{#each rows as row (row.id)}
-								<li class="rounded-lg bg-neutral-900 px-3 py-2">
+								<li class="bg-neutral-900 px-3 py-2">
 									<p class="text-sm font-medium">{row.title}</p>
 									<p class="text-xs text-neutral-400">{row.description}</p>
 								</li>
@@ -1301,79 +1307,16 @@
 						</ul>
 					</DalaScroll>
 
-					<p class="text-xs leading-relaxed text-neutral-500">
-						The component draws the arrow buttons at the ends of the track and reserves that space
-						so the thumb never overlaps them.
-					</p>
-				</article>
-
-				<article class={cardClass}>
-					<div>
-						<h3 class="font-medium">Step buttons</h3>
-						<p class="text-xs text-neutral-400">scrollBy · disabled at the edges</p>
-					</div>
-
-					<div class="flex flex-col gap-2">
-						<button
-							type="button"
-							class="flex items-center justify-center gap-2 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
-							aria-label="Scroll up by one step"
-							disabled={stepMetrics?.atStartY ?? true}
-							onclick={() => stepApi?.scrollBy({ top: -stepAmount, behavior: 'smooth' })}
-						>
-							<span aria-hidden="true">↑</span> Up
-						</button>
-
-						<DalaScroll
-							bind:this={stepApi}
-							bind:metrics={stepMetrics}
-							orientation="vertical"
-							scrollbars="custom"
-							visibility="always"
-							scrollbarLabels={{ vertical: 'Step button example' }}
-							class="h-56 rounded-xl border border-neutral-800 bg-neutral-950"
-							viewportClass="p-3"
-							scrollbarClass="bg-neutral-800"
-							style="--dala-scroll-thumb-radius: 0; --dala-scroll-thumb-color: var(--color-neutral-400); --dala-scroll-scrollbar-size: 0.75rem; --dala-scroll-scrollbar-inset: 0.25rem"
-						>
-							<ul class="flex flex-col gap-2">
-								{#each rows as row (row.id)}
-									<li class="rounded-lg bg-neutral-900 px-3 py-2">
-										<p class="text-sm font-medium">{row.title}</p>
-										<p class="text-xs text-neutral-400">{row.description}</p>
-									</li>
-								{/each}
-							</ul>
-						</DalaScroll>
-
-						<button
-							type="button"
-							class="flex items-center justify-center gap-2 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
-							aria-label="Scroll down by one step"
-							disabled={stepMetrics?.atEndY ?? true}
-							onclick={() => stepApi?.scrollBy({ top: stepAmount, behavior: 'smooth' })}
-						>
-							Down <span aria-hidden="true">↓</span>
-						</button>
-					</div>
-
-					<p class="text-xs leading-relaxed text-neutral-500">
-						The buttons call the instance method.
-						<code class="text-neutral-300">metrics.atStartY</code> and
-						<code class="text-neutral-300">metrics.atEndY</code> drive the disabled state, so the arrows
-						switch off at the edges.
-					</p>
+					<p class="text-xs leading-relaxed text-neutral-500">Enjoy the retro essence.</p>
 				</article>
 			</div>
 
-			<details class="rounded-2xl border border-neutral-800 bg-neutral-900/40">
-				<summary class="cursor-pointer px-5 py-4 text-sm font-medium">
-					Track, stepper, and button code
-				</summary>
+			<details class="border border-neutral-800 bg-neutral-900/40">
+				<summary class="cursor-pointer px-5 py-4 text-sm font-medium">Stepper code</summary>
 				<div class="border-t border-neutral-800">
 					<pre
 						class="min-w-0 overflow-x-auto p-4 text-[0.7rem] leading-relaxed text-neutral-300"><code
-							>{trackSnippet}</code
+							>{stepperSnippet}</code
 						></pre>
 				</div>
 			</details>
@@ -1402,7 +1345,7 @@
 			</div>
 
 			<p
-				class="rounded-xl border border-teal-400/20 bg-teal-400/5 px-4 py-3 text-xs leading-relaxed text-teal-100/80"
+				class="border border-teal-400/20 bg-teal-400/5 px-4 py-3 text-xs leading-relaxed text-teal-100/80"
 			>
 				Native bars can be non-interactive on systems with overlay scrollbars, which is common in
 				Chromium-based browsers on Linux and Wayland. Pointer dragging needs
@@ -1477,25 +1420,25 @@
 			</div>
 
 			<ul class="grid grid-cols-1 gap-3 text-xs leading-relaxed text-neutral-400 sm:grid-cols-2">
-				<li class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+				<li class="border border-neutral-800 bg-neutral-900/40 p-4">
 					<strong class="text-neutral-200">Focus.</strong> The viewport draws an inset focus ring so
 					the root's <code class="text-neutral-300">overflow: hidden</code> cannot clip it. Set
 					<code class="text-neutral-300">focusable={false}</code> only when another control reaches the
 					content.
 				</li>
-				<li class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+				<li class="border border-neutral-800 bg-neutral-900/40 p-4">
 					<strong class="text-neutral-200">Scrollbar semantics.</strong> Tracks use
 					<code class="text-neutral-300">role="scrollbar"</code>, expose the value through ARIA, and
 					become <code class="text-neutral-300">aria-disabled</code> with no tab stop when an axis cannot
 					scroll.
 				</li>
-				<li class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+				<li class="border border-neutral-800 bg-neutral-900/40 p-4">
 					<strong class="text-neutral-200">Names.</strong> Thumbs are decorative and
 					<code class="text-neutral-300">aria-hidden</code>. Use
 					<code class="text-neutral-300">scrollbarLabels</code> for the bars and
 					<code class="text-neutral-300">viewportProps</code> to name the scroll region.
 				</li>
-				<li class="rounded-xl border border-neutral-800 bg-neutral-900/40 p-4">
+				<li class="border border-neutral-800 bg-neutral-900/40 p-4">
 					<strong class="text-neutral-200">System preferences.</strong> Forced-colors mode replaces
 					the thumb with <code class="text-neutral-300">ButtonText</code>, and reduced-motion
 					preferences disable the opacity fade.
@@ -1535,7 +1478,7 @@
 				</div>
 			</article>
 
-			<details class="rounded-2xl border border-neutral-800 bg-neutral-900/40">
+			<details class="border border-neutral-800 bg-neutral-900/40">
 				<summary class="cursor-pointer px-5 py-4 text-sm font-medium">Full props reference</summary>
 				<div class="min-w-0 overflow-x-auto border-t border-neutral-800">
 					<table class="w-full min-w-3xl text-left text-xs">
@@ -1564,10 +1507,10 @@
 			</details>
 		</section>
 
-		<section class="min-w-0 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
+		<section class="min-w-0 border border-neutral-800 bg-neutral-900/40 p-5">
 			<h2 class="font-medium">Usage</h2>
 			<pre
-				class="mt-3 min-w-0 overflow-x-auto rounded-xl bg-neutral-950 p-4 text-xs leading-relaxed text-neutral-300"><code
+				class="mt-3 min-w-0 overflow-x-auto bg-neutral-950 p-4 text-xs leading-relaxed text-neutral-300"><code
 					>{`<script lang="ts">
 	import { DalaScroll } from 'dala-scroll';
 
@@ -1587,3 +1530,26 @@
 		</section>
 	</main>
 </div>
+
+<style>
+	.formatted-code {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.formatted-code .code-value-active {
+		color: var(--color-cyan-200);
+		background-color: rgb(34 211 238 / 0.12);
+		border-radius: 0.125rem;
+		box-shadow: 0 0 0 1px rgb(34 211 238 / 0.25);
+		transition:
+			color 120ms ease,
+			background-color 120ms ease;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.formatted-code .code-value-active {
+			transition: none;
+		}
+	}
+</style>

@@ -3,6 +3,7 @@ export type DalaScrollScrollbars = 'native' | 'custom' | 'none';
 export type DalaScrollVisibility = 'auto' | 'always' | 'hover' | 'scroll';
 export type DalaScrollStepper = 'none' | 'arrows';
 export type DalaScrollAxis = 'x' | 'y';
+export type DalaScrollWheelAxis = 'native' | 'auto';
 
 export interface DalaScrollMetrics {
 	readonly scrollTop: number;
@@ -47,6 +48,7 @@ export interface DalaScrollProps {
 	step?: number;
 	minThumbSize?: number;
 	scrollingTimeout?: number;
+	wheelAxis?: DalaScrollWheelAxis;
 	focusable?: boolean;
 	viewportId?: string;
 	scrollbarLabels?: DalaScrollLabels;

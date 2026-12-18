@@ -52,9 +52,7 @@
 	overflow: visible;
 	border-radius: var(--_water-radius);
 	filter: var(--dala-scroll-water-filter, none);
-	--_water-tail-distance: calc(
-		var(--dala-scroll-thumb-size, 0px) / 2 + var(--_water-thickness) * 1.45
-	);
+	--_water-tail-half: calc(var(--dala-scroll-thumb-size, 0px) / 2);
 }
 
 .dala-scroll__water-drop {
@@ -84,37 +82,39 @@
 	height: calc(var(--_water-thickness) * var(--_drop-size, 0.64));
 	border-radius: var(--_water-radius);
 	background: var(--_water-color);
-	--_water-tail-abs: max(var(--_water-drop-tail, 0), calc(var(--_water-drop-tail, 0) * -1));
+	--_water-tail: var(--_water-drop-tail, 0);
+	--_water-tail-abs: max(var(--_water-tail), calc(var(--_water-tail) * -1));
+	/* Clamp the thumb-half factor to [-1, 1] so droplet spacing past the edge stays independent of thumb length. */
+	--_water-tail-offset: calc(
+		clamp(-1, var(--_water-tail), 1) * var(--_water-tail-half) + var(--_water-tail) *
+			var(--_water-thickness) * var(--_drop-travel, 1)
+	);
 	--_drop-scale: clamp(0.15, calc(var(--_water-tail-abs) * 1.35), 1);
 }
 
 .dala-scroll__water-droplet[data-droplet='0'] {
 	--_drop-size: 0.78;
 	--_drop-cross: -0.1;
-	--_drop-travel: 0.92;
+	--_drop-travel: 0.65;
 }
 
 .dala-scroll__water-droplet[data-droplet='1'] {
 	--_drop-size: 0.64;
 	--_drop-cross: 0.14;
-	--_drop-travel: 1.14;
+	--_drop-travel: 1.35;
 }
 
 .dala-scroll__water-droplet[data-droplet='2'] {
 	--_drop-size: 0.54;
 	--_drop-cross: -0.06;
-	--_drop-travel: 1.38;
+	--_drop-travel: 2.15;
 }
 
 .dala-scroll-preset-water
 	.dala-scroll__thumb[data-orientation='vertical']
 	.dala-scroll__water-droplet {
 	transform: translate3d(-50%, -50%, 0)
-		translate3d(
-			calc(var(--_drop-cross) * var(--_water-thickness)),
-			calc(var(--_water-drop-tail, 0) * var(--_water-tail-distance) * var(--_drop-travel)),
-			0
-		)
+		translate3d(calc(var(--_drop-cross) * var(--_water-thickness)), var(--_water-tail-offset), 0)
 		scale3d(var(--_drop-scale), var(--_drop-scale), 1);
 }
 
@@ -122,11 +122,7 @@
 	.dala-scroll__thumb[data-orientation='horizontal']
 	.dala-scroll__water-droplet {
 	transform: translate3d(-50%, -50%, 0)
-		translate3d(
-			calc(var(--_water-drop-tail, 0) * var(--_water-tail-distance) * var(--_drop-travel)),
-			calc(var(--_drop-cross) * var(--_water-thickness)),
-			0
-		)
+		translate3d(var(--_water-tail-offset), calc(var(--_drop-cross) * var(--_water-thickness)), 0)
 		scale3d(var(--_drop-scale), var(--_drop-scale), 1);
 }
 
