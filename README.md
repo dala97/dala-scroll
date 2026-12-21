@@ -86,6 +86,9 @@ All props are optional.
 | `scrollbarClass`   | `string`                                                        | none         | Class list applied to each custom scrollbar track.                                   |
 | `thumbClass`       | `string`                                                        | none         | Class list applied to each custom scrollbar thumb.                                   |
 | `cornerClass`      | `string`                                                        | none         | Class list applied to the corner between two custom scrollbars.                      |
+| `rootContent`      | `Snippet`                                                       | none         | Optional snippet rendered inside the root alongside the viewport and scrollbars.     |
+| `scrollbarContent` | `Snippet<[DalaScrollScrollbarContext]>`                         | none         | Optional snippet rendered inside each custom scrollbar track.                        |
+| `thumbContent`     | `Snippet<[DalaScrollScrollbarContext]>`                         | none         | Optional snippet rendered inside each custom scrollbar thumb.                        |
 | `rootProps`        | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional root attributes. `class` and `style` are excluded.                        |
 | `viewportProps`    | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional viewport attributes. `id`, `class`, `style`, and `onscroll` are excluded. |
 | `onscroll`         | `(event: Event) => void`                                        | none         | Called after every viewport scroll event.                                            |
@@ -233,27 +236,33 @@ keeps the full effect visible while idle.
 
 ```svelte
 <script lang="ts">
-	import { DalaScroll } from 'dala-scroll';
-	import 'dala-scroll/presets/dust.css';
+	import { DalaScrollDust } from 'dala-scroll/presets/dust';
 </script>
 
-<DalaScroll
-	scrollbars="custom"
+<DalaScrollDust
 	visibility="always"
-	class="dala-scroll-preset-dust h-64"
 	style="--dala-scroll-dust-color: #f0abfc"
 	viewportProps={{ 'aria-label': 'Activity feed' }}
+	class="h-64"
 >
 	<p>Content</p>
-</DalaScroll>
+</DalaScrollDust>
 ```
 
 ### Dust preset
 
-`dala-scroll/presets/dust.css` adds translucent glass tracks and thumbs with
-glowing dust fragments drifting along each axis. Hovering or dragging a thumb
-increases the glow. The animation pauses when `prefers-reduced-motion: reduce`
-is active, and the forced-colors fallback keeps the default system thumb.
+`DalaScrollDust` (from `dala-scroll/presets/dust` or `dala-scroll/presets`) wraps
+the headless `DalaScroll` primitive with `dala-scroll/presets/dust.css` and
+adds a clean translucent glass track with an inward-feathered thumb filled with
+layered dust fragments. Fragments sway gently at rest, glide with spring-driven
+parallax on scroll, and stir trailing dust motes off the thumb. Hovering or
+dragging a thumb increases its opacity. The animation pauses when
+`prefers-reduced-motion: reduce` is active, and the forced-colors fallback keeps
+the default system thumb.
+
+You can also import only `dala-scroll/presets/dust.css` and pass
+`class="dala-scroll-preset-dust"` to `DalaScroll` for CSS-only styling with zero
+JavaScript physics.
 
 Set these variables on the root, an ancestor, or in global CSS:
 
@@ -268,6 +277,7 @@ Set these variables on the root, an ancestor, or in global CSS:
 | `--dala-scroll-dust-fleck-size`          | `1.2px`    | Radius of each dust fragment.                          |
 | `--dala-scroll-dust-glow-size`           | `14px`     | Thumb glow blur radius.                                |
 | `--dala-scroll-dust-blur`                | `6px`      | Backdrop blur radius of tracks and thumbs.             |
+| `--dala-scroll-dust-feather`             | `~15px`    | Inward feather distance along the thumb scroll axis.   |
 | `--dala-scroll-dust-thickness`           | `0.875rem` | Track thickness.                                       |
 | `--dala-scroll-dust-inset`               | `0.25rem`  | Track inset from the viewport edge.                    |
 | `--dala-scroll-dust-radius`              | `999px`    | Shared fallback radius for the track and thumb.        |
@@ -276,9 +286,10 @@ Set these variables on the root, an ancestor, or in global CSS:
 | `--dala-scroll-dust-thumb-opacity`       | `0.78`     | Thumb opacity.                                         |
 | `--dala-scroll-dust-thumb-opacity-hover` | `0.96`     | Thumb opacity while hovered or dragged.                |
 
-The dust pattern adapts to `--dala-scroll-dust-thickness`: fragment columns stay
-anchored inside the track and thumb, and the fragment radius scales down on thin
-bars so the dust remains visible instead of being clipped.
+The dust pattern adapts to `--dala-scroll-dust-thickness`: fragments scatter
+across the full cross-axis width inside the track and thumb, and the fragment
+radius scales down on thin bars so the dust remains visible instead of being
+clipped.
 
 Set `--dala-scroll-dust-radius: 0` to remove the rounding from both the track
 and the thumb. Use `--dala-scroll-dust-track-radius` and
@@ -306,44 +317,36 @@ and the thumb. Use `--dala-scroll-dust-track-radius` and
 </DalaScroll>
 ```
 
-Add `dala-scroll-preset-dust--no-track` to the root to hide the glass rail and
-its dust layers, leaving only the glowing thumb. The invisible track still keeps
-click-to-jump, dragging, and keyboard focus behavior. Add
-`dala-scroll-preset-dust--no-particles` to hide the floating dust particles on
-both the track and the thumb while keeping the frosted glass style and sheen.
+Pass `track={false}` (or `dala-scroll-preset-dust--no-track`) to hide the glass
+rail, leaving only the feathered thumb. The invisible track still keeps
+click-to-jump, dragging, and keyboard focus behavior. Pass `particles={false}`
+(or `dala-scroll-preset-dust--no-particles`) to omit the floating dust particle
+nodes and pseudo-elements while keeping the frosted glass style and sheen.
 
 ```svelte
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	class="dala-scroll-preset-dust dala-scroll-preset-dust--no-track dala-scroll-preset-dust--no-particles h-64"
->
+<DalaScrollDust visibility="always" track={false} particles={false} class="h-64">
 	<p>Content</p>
-</DalaScroll>
+</DalaScrollDust>
 ```
 
 ### Water preset
 
-`dala-scroll/presets/water.css` hides the track and turns each custom thumb into
-a gooey water drop. The main drop stretches along the scroll axis with spring
-physics, while three smaller droplets lag behind and detach from the tail on
-fast scrolls before merging back when scrolling stops. Motion uses transforms
-only and pauses when `prefers-reduced-motion: reduce` is active.
+`DalaScrollWater` (from `dala-scroll/presets/water` or `dala-scroll/presets`)
+wraps `DalaScroll` with `dala-scroll/presets/water.css`, hides the track, and
+renders a gooey water drop inside each custom thumb. The main drop stretches
+along the scroll axis with spring physics, while three smaller droplets lag
+behind and detach from the tail on fast scrolls before merging back when
+scrolling stops. Motion uses transforms only and pauses when
+`prefers-reduced-motion: reduce` is active.
 
 ```svelte
 <script lang="ts">
-	import { DalaScroll } from 'dala-scroll';
-	import 'dala-scroll/presets/water.css';
+	import { DalaScrollWater } from 'dala-scroll/presets/water';
 </script>
 
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	class="dala-scroll-preset-water h-64"
-	style="--dala-scroll-water-color: #22d3ee"
->
+<DalaScrollWater visibility="always" class="h-64" style="--dala-scroll-water-color: #22d3ee">
 	<p>Content</p>
-</DalaScroll>
+</DalaScrollWater>
 ```
 
 Set these variables on the root, an ancestor, or in global CSS:
@@ -359,22 +362,80 @@ Set these variables on the root, an ancestor, or in global CSS:
 | `--dala-scroll-water-radius`          | `999px`    | Corner radius of the water drop and droplets. |
 
 To remove the rounded pill ends and switch to squared corners on both the main
-drop and its trailing droplets, add the `dala-scroll-preset-water--square`
-modifier class or set `--dala-scroll-water-radius: 0`:
+drop and its trailing droplets, pass `square` on `DalaScrollWater` (or set
+`--dala-scroll-water-radius: 0` / `dala-scroll-preset-water--square`):
 
 ```svelte
-<DalaScroll
-	scrollbars="custom"
-	visibility="always"
-	class="dala-scroll-preset-water dala-scroll-preset-water--square h-64"
->
+<DalaScrollWater visibility="always" square class="h-64">
 	<p>Content</p>
-</DalaScroll>
+</DalaScrollWater>
 ```
 
-The gooey SVG filter is injected per instance by `DalaScroll` when the root has
-the `dala-scroll-preset-water` class. The forced-colors fallback disables the
-filter and keeps the default system thumb.
+The gooey SVG filter is injected per instance by `DalaScrollWater` through the
+`rootContent` snippet, keeping the core `DalaScroll` primitive completely
+decoupled. The forced-colors fallback disables the filter and keeps the default
+system thumb.
+
+### Spider preset
+
+`DalaScrollSpider` (from `dala-scroll/presets/spider` or `dala-scroll/presets`)
+wraps the headless `DalaScroll` primitive through `scrollbarContent` and renders
+eight articulated legs joined at a central hub with no body silhouette. It
+generates hidden foothold points on two evenly spaced lines along the track,
+one on each side of the scrollbar, with the second line offset by half a cell
+so the footholds stay out of alignment. It steps across them as you scroll,
+keeps front and rear legs stable on each side, and leaves faint footprints at
+touched footholds that fade away after a short delay. At rest, the hub drifts
+less than a pixel in a random direction to suggest movement, and stops under
+`prefers-reduced-motion: reduce`.
+
+```svelte
+<script lang="ts">
+	import { DalaScrollSpider } from 'dala-scroll/presets/spider';
+</script>
+
+<DalaScrollSpider visibility="always" class="h-64" style="--dala-scroll-spider-color: #e4e4e7">
+	<p>Content</p>
+</DalaScrollSpider>
+```
+
+| Property                             | Default        | Description                                 |
+| ------------------------------------ | -------------- | ------------------------------------------- |
+| `--dala-scroll-spider-color`         | `currentColor` | Stroke color for the 8 joined legs.         |
+| `--dala-scroll-spider-print-color`   | spider color   | Fill color for the fading footprints.       |
+| `--dala-scroll-spider-print-opacity` | `0.55`         | Peak opacity of the fading footprints.      |
+| `--dala-scroll-spider-leg-width`     | `1.5px`        | Leg stroke width.                           |
+| `--dala-scroll-spider-shadow`        | `none`         | Filter for the legs, such as a drop shadow. |
+| `--dala-scroll-spider-thickness`     | `1.5rem`       | Track thickness and leg stride span.        |
+| `--dala-scroll-spider-inset`         | `0.25rem`      | Track inset from the viewport edge.         |
+| `--dala-scroll-spider-opacity`       | `0.85`         | Idle opacity of the spider legs.            |
+| `--dala-scroll-spider-opacity-hover` | `1`            | Opacity while hovered or dragged.           |
+
+Pass `side` on `DalaScrollSpider` (or add `dala-scroll-preset-spider--side`)
+to use only the outer, wall-side foothold line and draw four legs, giving the
+spider a side-view silhouette:
+
+```svelte
+<DalaScrollSpider visibility="always" side class="h-64">
+	<p>Content</p>
+</DalaScrollSpider>
+```
+
+Set `--dala-scroll-spider-shadow` to any CSS `filter` value to glow the legs:
+
+```svelte
+<DalaScrollSpider
+	visibility="always"
+	class="h-64"
+	style="--dala-scroll-spider-shadow: drop-shadow(0 0 4px rgb(228 228 231 / 0.65))"
+>
+	<p>Content</p>
+</DalaScrollSpider>
+```
+
+The SVG overlay is completely decorative (`aria-hidden="true"`), pauses step
+animations under `prefers-reduced-motion: reduce`, and is disabled in
+`forced-colors: active` so the system thumb remains visible.
 
 ## Styling
 

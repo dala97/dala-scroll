@@ -1,0 +1,633 @@
+/*
+ * Dust preset for DalaScroll custom scrollbars.
+ * Usage: import 'dala-scroll/presets/dust.css' and add the
+ * `dala-scroll-preset-dust` class to the DalaScroll root.
+ */
+
+.dala-scroll-preset-dust {
+	--_dust-color: var(--dala-scroll-dust-color, #7de8ff);
+	--_dust-highlight: var(
+		--dala-scroll-dust-highlight-color,
+		color-mix(in oklab, var(--_dust-color) 55%, white)
+	);
+	--_dust-deep: var(
+		--dala-scroll-dust-deep-color,
+		color-mix(in oklab, var(--_dust-color) 45%, black)
+	);
+	--_dust-opacity: var(--dala-scroll-dust-opacity, 0.72);
+	--_dust-speed: var(--dala-scroll-dust-speed, 9s);
+	--_dust-grain: var(--dala-scroll-dust-grain, 52px);
+	--_dust-thickness: var(--dala-scroll-dust-thickness, 0.875rem);
+	--_dust-fleck: min(
+		var(--dala-scroll-dust-fleck-size, 1.2px),
+		calc(var(--_dust-thickness) * 0.18)
+	);
+	--_dust-glow-size: var(--dala-scroll-dust-glow-size, 14px);
+	--_dust-blur: var(--dala-scroll-dust-blur, 6px);
+	--_dust-feather: var(--dala-scroll-dust-feather, calc(var(--_dust-thickness) * 1.1));
+	--_dust-thumb-opacity: var(--dala-scroll-dust-thumb-opacity, 0.78);
+	--_dust-thumb-opacity-hover: var(--dala-scroll-dust-thumb-opacity-hover, 0.96);
+	--_dust-radius: var(--dala-scroll-dust-radius, 999px);
+	--_dust-track-radius: var(--dala-scroll-dust-track-radius, var(--_dust-radius));
+	--_dust-thumb-radius: var(--dala-scroll-dust-thumb-radius, var(--_dust-radius));
+
+	--dala-scroll-scrollbar-size: var(--_dust-thickness);
+	--dala-scroll-scrollbar-inset: var(--dala-scroll-dust-inset, 0.25rem);
+	--dala-scroll-thumb-radius: var(--_dust-thumb-radius);
+	--dala-scroll-thumb-color: var(--_dust-color);
+	--dala-scroll-thumb-background: linear-gradient(
+		135deg,
+		color-mix(in oklab, var(--_dust-highlight) 58%, transparent),
+		color-mix(in oklab, var(--_dust-color) 38%, transparent) 46%,
+		color-mix(in oklab, var(--_dust-deep) 34%, transparent)
+	);
+	--dala-scroll-thumb-opacity: var(--_dust-thumb-opacity);
+	--dala-scroll-thumb-opacity-hover: var(--_dust-thumb-opacity-hover);
+	--dala-scroll-focus-color: var(--_dust-highlight);
+	--dala-scroll-corner-color: transparent;
+	--dala-scroll-stepper-color: var(--_dust-highlight);
+	--dala-scroll-stepper-background: color-mix(in oklab, var(--_dust-color) 12%, transparent);
+	--dala-scroll-stepper-border: 1px solid color-mix(in oklab, var(--_dust-color) 32%, transparent);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar {
+	overflow: visible;
+	isolation: isolate;
+	border-radius: var(--_dust-track-radius);
+	background: linear-gradient(
+		180deg,
+		color-mix(in oklab, var(--_dust-color) 14%, transparent),
+		color-mix(in oklab, var(--_dust-color) 5%, transparent)
+	);
+	box-shadow:
+		inset 0 0 0 0 color-mix(in oklab, var(--_dust-color) 26%, transparent),
+		inset 0 0 12px color-mix(in oklab, var(--_dust-color) 12%, transparent);
+	backdrop-filter: blur(var(--_dust-blur));
+	-webkit-backdrop-filter: blur(var(--_dust-blur));
+}
+
+.dala-scroll.dala-scroll-preset-dust .dala-scroll__scrollbar:focus-visible {
+	border-radius: var(--_dust-track-radius);
+}
+
+.dala-scroll-preset-dust .dala-scroll__scrollbar[data-orientation='horizontal'] {
+	background: linear-gradient(
+		90deg,
+		color-mix(in oklab, var(--_dust-color) 14%, transparent),
+		color-mix(in oklab, var(--_dust-color) 5%, transparent)
+	);
+}
+
+/* Removes the track rail while keeping the thumb. */
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-track .dala-scroll__scrollbar {
+	overflow: visible;
+	border-radius: var(--_dust-track-radius);
+	background: transparent;
+	box-shadow: none;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+/* Hides the floating dust particles inside and trailing off the thumb. */
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__thumb::before {
+	content: none;
+	display: none;
+}
+
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__dust-deep,
+.dala-scroll-preset-dust.dala-scroll-preset-dust--no-particles .dala-scroll__dust-mote {
+	display: none;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb {
+	overflow: hidden;
+	isolation: isolate;
+	--_dust-feather-main: min(var(--_dust-feather), 44%);
+	-webkit-mask-image:
+		linear-gradient(90deg, transparent 0%, black 36%, black 64%, transparent 100%),
+		linear-gradient(
+			180deg,
+			transparent 0%,
+			black var(--_dust-feather-main),
+			black calc(100% - var(--_dust-feather-main)),
+			transparent 100%
+		);
+	-webkit-mask-composite: source-in;
+	mask-image:
+		linear-gradient(90deg, transparent 0%, black 36%, black 64%, transparent 100%),
+		linear-gradient(
+			180deg,
+			transparent 0%,
+			black var(--_dust-feather-main),
+			black calc(100% - var(--_dust-feather-main)),
+			transparent 100%
+		);
+	mask-composite: intersect;
+	backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
+	-webkit-backdrop-filter: blur(var(--_dust-blur)) saturate(1.25);
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb[data-orientation='horizontal'] {
+	-webkit-mask-image:
+		linear-gradient(180deg, transparent 0%, black 36%, black 64%, transparent 100%),
+		linear-gradient(
+			90deg,
+			transparent 0%,
+			black var(--_dust-feather-main),
+			black calc(100% - var(--_dust-feather-main)),
+			transparent 100%
+		);
+	mask-image:
+		linear-gradient(180deg, transparent 0%, black 36%, black 64%, transparent 100%),
+		linear-gradient(
+			90deg,
+			transparent 0%,
+			black var(--_dust-feather-main),
+			black calc(100% - var(--_dust-feather-main)),
+			transparent 100%
+		);
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb::before,
+.dala-scroll-preset-dust .dala-scroll__dust-deep {
+	position: absolute;
+	top: 0;
+	bottom: calc(var(--_dust-grain) * -6);
+	left: -3px;
+	right: -3px;
+	pointer-events: none;
+	background-repeat: repeat-y;
+	mix-blend-mode: screen;
+	will-change: transform, translate;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb::before {
+	content: '';
+	background-image:
+		radial-gradient(
+			circle at 19% 11%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.65),
+			transparent calc(var(--_dust-fleck) * 1.45)
+		),
+		radial-gradient(
+			circle at 81% 67%,
+			white 0 calc(var(--_dust-fleck) * 0.42),
+			transparent calc(var(--_dust-fleck) * 1.15)
+		),
+		radial-gradient(
+			circle at 42% 35%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.92),
+			transparent calc(var(--_dust-fleck) * 1.85)
+		),
+		radial-gradient(
+			circle at 71% 88%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.46),
+			transparent calc(var(--_dust-fleck) * 1.25)
+		),
+		radial-gradient(
+			circle at 26% 52%,
+			color-mix(in oklab, var(--_dust-color) 72%, transparent) 0 calc(var(--_dust-fleck) * 0.58),
+			transparent calc(var(--_dust-fleck) * 2.1)
+		),
+		radial-gradient(
+			circle at 58% 22%,
+			color-mix(in oklab, white 80%, transparent) 0 calc(var(--_dust-fleck) * 0.48),
+			transparent calc(var(--_dust-fleck) * 1.35)
+		),
+		radial-gradient(
+			circle at 85% 41%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.55),
+			transparent calc(var(--_dust-fleck) * 1.75)
+		),
+		radial-gradient(
+			circle at 15% 78%,
+			white 0 calc(var(--_dust-fleck) * 0.38),
+			transparent calc(var(--_dust-fleck) * 1.05)
+		),
+		radial-gradient(
+			circle at 47% 93%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.68),
+			transparent calc(var(--_dust-fleck) * 1.65)
+		);
+	background-size:
+		100% calc(var(--_dust-grain) * 3),
+		100% calc(var(--_dust-grain) * 1.5),
+		100% var(--_dust-grain),
+		100% calc(var(--_dust-grain) * 0.75),
+		100% calc(var(--_dust-grain) * 0.5),
+		100% calc(var(--_dust-grain) * 1.5),
+		100% calc(var(--_dust-grain) * 3),
+		100% var(--_dust-grain),
+		100% calc(var(--_dust-grain) * 0.75);
+	opacity: 0.9;
+	translate: 0 calc(var(--_dust-scroll-y, 0) * var(--_dust-grain) * -3);
+	animation: dala-scroll-dust-flow-y calc(var(--_dust-speed) * 1.6) linear infinite;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-deep {
+	background-image:
+		radial-gradient(
+			circle at 31% 19%,
+			color-mix(in oklab, var(--_dust-highlight) 48%, transparent) 0 calc(var(--_dust-fleck) * 0.75),
+			transparent calc(var(--_dust-fleck) * 2.6)
+		),
+		radial-gradient(
+			circle at 73% 54%,
+			color-mix(in oklab, var(--_dust-color) 55%, transparent) 0 calc(var(--_dust-fleck) * 0.65),
+			transparent calc(var(--_dust-fleck) * 2.2)
+		),
+		radial-gradient(
+			circle at 17% 63%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.36),
+			transparent calc(var(--_dust-fleck) * 1.1)
+		),
+		radial-gradient(
+			circle at 84% 83%,
+			color-mix(in oklab, var(--_dust-color) 45%, transparent) 0 calc(var(--_dust-fleck) * 0.8),
+			transparent calc(var(--_dust-fleck) * 2.8)
+		),
+		radial-gradient(
+			circle at 49% 44%,
+			white 0 calc(var(--_dust-fleck) * 0.32),
+			transparent calc(var(--_dust-fleck) * 0.95)
+		),
+		radial-gradient(
+			circle at 64% 12%,
+			color-mix(in oklab, var(--_dust-highlight) 52%, transparent) 0 calc(var(--_dust-fleck) * 0.62),
+			transparent calc(var(--_dust-fleck) * 2.35)
+		),
+		radial-gradient(
+			circle at 34% 86%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.45),
+			transparent calc(var(--_dust-fleck) * 1.55)
+		);
+	background-size:
+		100% calc(var(--_dust-grain) * 3),
+		100% calc(var(--_dust-grain) * 1.5),
+		100% var(--_dust-grain),
+		100% calc(var(--_dust-grain) * 3),
+		100% calc(var(--_dust-grain) * 0.75),
+		100% calc(var(--_dust-grain) * 1.5),
+		100% calc(var(--_dust-grain) * 0.5);
+	opacity: 0.62;
+	translate: 0 calc(var(--_dust-scroll-deep-y, 0) * var(--_dust-grain) * -3);
+	animation: dala-scroll-dust-flow-y calc(var(--_dust-speed) * 2.6) linear infinite reverse;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb[data-orientation='horizontal']::before,
+.dala-scroll-preset-dust
+	.dala-scroll__thumb[data-orientation='horizontal']
+	.dala-scroll__dust-deep {
+	top: -3px;
+	bottom: -3px;
+	left: 0;
+	right: calc(var(--_dust-grain) * -6);
+	background-repeat: repeat-x;
+	animation-name: dala-scroll-dust-flow-x;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb[data-orientation='horizontal']::before {
+	background-image:
+		radial-gradient(
+			circle at 11% 19%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.65),
+			transparent calc(var(--_dust-fleck) * 1.45)
+		),
+		radial-gradient(
+			circle at 67% 81%,
+			white 0 calc(var(--_dust-fleck) * 0.42),
+			transparent calc(var(--_dust-fleck) * 1.15)
+		),
+		radial-gradient(
+			circle at 35% 42%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.92),
+			transparent calc(var(--_dust-fleck) * 1.85)
+		),
+		radial-gradient(
+			circle at 88% 71%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.46),
+			transparent calc(var(--_dust-fleck) * 1.25)
+		),
+		radial-gradient(
+			circle at 52% 26%,
+			color-mix(in oklab, var(--_dust-color) 72%, transparent) 0 calc(var(--_dust-fleck) * 0.58),
+			transparent calc(var(--_dust-fleck) * 2.1)
+		),
+		radial-gradient(
+			circle at 22% 58%,
+			color-mix(in oklab, white 80%, transparent) 0 calc(var(--_dust-fleck) * 0.48),
+			transparent calc(var(--_dust-fleck) * 1.35)
+		),
+		radial-gradient(
+			circle at 41% 85%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.55),
+			transparent calc(var(--_dust-fleck) * 1.75)
+		),
+		radial-gradient(
+			circle at 78% 15%,
+			white 0 calc(var(--_dust-fleck) * 0.38),
+			transparent calc(var(--_dust-fleck) * 1.05)
+		),
+		radial-gradient(
+			circle at 93% 47%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.68),
+			transparent calc(var(--_dust-fleck) * 1.65)
+		);
+	background-size:
+		calc(var(--_dust-grain) * 3) 100%,
+		calc(var(--_dust-grain) * 1.5) 100%,
+		var(--_dust-grain) 100%,
+		calc(var(--_dust-grain) * 0.75) 100%,
+		calc(var(--_dust-grain) * 0.5) 100%,
+		calc(var(--_dust-grain) * 1.5) 100%,
+		calc(var(--_dust-grain) * 3) 100%,
+		var(--_dust-grain) 100%,
+		calc(var(--_dust-grain) * 0.75) 100%;
+	translate: calc(var(--_dust-scroll-x, 0) * var(--_dust-grain) * -3) 0;
+}
+
+.dala-scroll-preset-dust
+	.dala-scroll__thumb[data-orientation='horizontal']
+	.dala-scroll__dust-deep {
+	background-image:
+		radial-gradient(
+			circle at 19% 31%,
+			color-mix(in oklab, var(--_dust-highlight) 48%, transparent) 0 calc(var(--_dust-fleck) * 0.75),
+			transparent calc(var(--_dust-fleck) * 2.6)
+		),
+		radial-gradient(
+			circle at 54% 73%,
+			color-mix(in oklab, var(--_dust-color) 55%, transparent) 0 calc(var(--_dust-fleck) * 0.65),
+			transparent calc(var(--_dust-fleck) * 2.2)
+		),
+		radial-gradient(
+			circle at 63% 17%,
+			var(--_dust-highlight) 0 calc(var(--_dust-fleck) * 0.36),
+			transparent calc(var(--_dust-fleck) * 1.1)
+		),
+		radial-gradient(
+			circle at 83% 84%,
+			color-mix(in oklab, var(--_dust-color) 45%, transparent) 0 calc(var(--_dust-fleck) * 0.8),
+			transparent calc(var(--_dust-fleck) * 2.8)
+		),
+		radial-gradient(
+			circle at 44% 49%,
+			white 0 calc(var(--_dust-fleck) * 0.32),
+			transparent calc(var(--_dust-fleck) * 0.95)
+		),
+		radial-gradient(
+			circle at 12% 64%,
+			color-mix(in oklab, var(--_dust-highlight) 52%, transparent) 0 calc(var(--_dust-fleck) * 0.62),
+			transparent calc(var(--_dust-fleck) * 2.35)
+		),
+		radial-gradient(
+			circle at 86% 34%,
+			var(--_dust-color) 0 calc(var(--_dust-fleck) * 0.45),
+			transparent calc(var(--_dust-fleck) * 1.55)
+		);
+	background-size:
+		calc(var(--_dust-grain) * 3) 100%,
+		calc(var(--_dust-grain) * 1.5) 100%,
+		var(--_dust-grain) 100%,
+		calc(var(--_dust-grain) * 3) 100%,
+		calc(var(--_dust-grain) * 0.75) 100%,
+		calc(var(--_dust-grain) * 1.5) 100%,
+		calc(var(--_dust-grain) * 0.5) 100%;
+	translate: calc(var(--_dust-scroll-deep-x, 0) * var(--_dust-grain) * -3) 0;
+}
+
+.dala-scroll-preset-dust .dala-scroll__thumb::after {
+	content: '';
+	position: absolute;
+	inset: -60% -30%;
+	pointer-events: none;
+	background: linear-gradient(
+		115deg,
+		transparent 40%,
+		color-mix(in oklab, var(--_dust-highlight) 75%, transparent) 50%,
+		transparent 60%
+	);
+	opacity: 0.55;
+	mix-blend-mode: screen;
+	animation: dala-scroll-dust-sheen calc(var(--_dust-speed) * 1.5) ease-in-out infinite;
+	will-change: transform;
+}
+
+/* Scroll-stirred dust motes trailing off the thumb without borders or shadows. */
+.dala-scroll-preset-dust .dala-scroll__dust-wake {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: calc(var(--_dust-fleck) * var(--_mote-size, 2.8));
+	height: calc(var(--_dust-fleck) * var(--_mote-size, 2.8));
+	border-radius: 50%;
+	pointer-events: none;
+	background: radial-gradient(
+		circle,
+		white 0%,
+		var(--_dust-highlight) 32%,
+		color-mix(in oklab, var(--_dust-color) 60%, transparent) 62%,
+		transparent 100%
+	);
+	opacity: calc(var(--_dust-wake-y, 0) * var(--_mote-alpha, 0.78));
+	mix-blend-mode: screen;
+	will-change: transform, opacity;
+}
+
+.dala-scroll-preset-dust
+	.dala-scroll__scrollbar[data-orientation='horizontal']
+	.dala-scroll__dust-mote {
+	top: 50%;
+	left: 0;
+	opacity: calc(var(--_dust-wake-x, 0) * var(--_mote-alpha, 0.78));
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='0'] {
+	--_mote-size: 2.6;
+	--_mote-anchor: 0.18;
+	--_mote-cross: -0.34;
+	--_mote-travel: 0.85;
+	--_mote-swirl: 5px;
+	--_mote-alpha: 0.88;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='1'] {
+	--_mote-size: 3.4;
+	--_mote-anchor: 0.34;
+	--_mote-cross: 0.36;
+	--_mote-travel: 1.15;
+	--_mote-swirl: 6px;
+	--_mote-alpha: 0.72;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='2'] {
+	--_mote-size: 2.2;
+	--_mote-anchor: 0.48;
+	--_mote-cross: -0.18;
+	--_mote-travel: 1.45;
+	--_mote-swirl: 7px;
+	--_mote-alpha: 0.92;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='3'] {
+	--_mote-size: 3.8;
+	--_mote-anchor: 0.62;
+	--_mote-cross: 0.24;
+	--_mote-travel: 1.8;
+	--_mote-swirl: 8px;
+	--_mote-alpha: 0.58;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='4'] {
+	--_mote-size: 2.4;
+	--_mote-anchor: 0.76;
+	--_mote-cross: -0.38;
+	--_mote-travel: 2.15;
+	--_mote-swirl: 6px;
+	--_mote-alpha: 0.82;
+}
+
+.dala-scroll-preset-dust .dala-scroll__dust-mote[data-mote='5'] {
+	--_mote-size: 3.1;
+	--_mote-anchor: 0.88;
+	--_mote-cross: 0.14;
+	--_mote-travel: 2.5;
+	--_mote-swirl: 9px;
+	--_mote-alpha: 0.66;
+}
+
+.dala-scroll-preset-dust
+	.dala-scroll__scrollbar[data-orientation='vertical']
+	.dala-scroll__dust-mote {
+	--_mote-scale: clamp(0.35, calc(0.35 + var(--_dust-wake-y, 0) * 0.65), 1);
+	transform: translate3d(-50%, -50%, 0)
+		translate3d(
+			calc(
+				var(--_mote-cross) * var(--_dust-thickness) + var(--_dust-mote-sway, 0) * var(--_mote-swirl)
+			),
+			calc(
+				var(--dala-scroll-thumb-offset, 0px) + var(--dala-scroll-thumb-size, 0px) *
+					var(--_mote-anchor) + var(--_dust-mote-trail, 0) * var(--_dust-thickness) *
+					var(--_mote-travel)
+			),
+			0
+		)
+		scale3d(var(--_mote-scale), var(--_mote-scale), 1);
+}
+
+.dala-scroll-preset-dust
+	.dala-scroll__scrollbar[data-orientation='horizontal']
+	.dala-scroll__dust-mote {
+	--_mote-scale: clamp(0.35, calc(0.35 + var(--_dust-wake-x, 0) * 0.65), 1);
+	transform: translate3d(-50%, -50%, 0)
+		translate3d(
+			calc(
+				var(--dala-scroll-thumb-offset, 0px) + var(--dala-scroll-thumb-size, 0px) *
+					var(--_mote-anchor) + var(--_dust-mote-trail, 0) * var(--_dust-thickness) *
+					var(--_mote-travel)
+			),
+			calc(
+				var(--_mote-cross) * var(--_dust-thickness) + var(--_dust-mote-sway, 0) * var(--_mote-swirl)
+			),
+			0
+		)
+		scale3d(var(--_mote-scale), var(--_mote-scale), 1);
+}
+
+@keyframes dala-scroll-dust-flow-y {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+
+	25% {
+		transform: translate3d(1.6px, calc(var(--_dust-grain) * -0.75), 0);
+	}
+
+	50% {
+		transform: translate3d(0, calc(var(--_dust-grain) * -1.5), 0);
+	}
+
+	75% {
+		transform: translate3d(-1.6px, calc(var(--_dust-grain) * -2.25), 0);
+	}
+
+	100% {
+		transform: translate3d(0, calc(var(--_dust-grain) * -3), 0);
+	}
+}
+
+@keyframes dala-scroll-dust-flow-x {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+
+	25% {
+		transform: translate3d(calc(var(--_dust-grain) * -0.75), 1.6px, 0);
+	}
+
+	50% {
+		transform: translate3d(calc(var(--_dust-grain) * -1.5), 0, 0);
+	}
+
+	75% {
+		transform: translate3d(calc(var(--_dust-grain) * -2.25), -1.6px, 0);
+	}
+
+	100% {
+		transform: translate3d(calc(var(--_dust-grain) * -3), 0, 0);
+	}
+}
+
+@keyframes dala-scroll-dust-sheen {
+	0%,
+	100% {
+		transform: translate3d(-35%, -35%, 0);
+	}
+
+	50% {
+		transform: translate3d(35%, 35%, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dala-scroll-preset-dust .dala-scroll__thumb::before,
+	.dala-scroll-preset-dust .dala-scroll__dust-deep,
+	.dala-scroll-preset-dust .dala-scroll__thumb::after {
+		animation: none;
+		translate: none;
+	}
+
+	.dala-scroll-preset-dust .dala-scroll__dust-mote {
+		display: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.dala-scroll-preset-dust .dala-scroll__scrollbar {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		box-shadow: none;
+	}
+
+	.dala-scroll-preset-dust .dala-scroll__thumb::before,
+	.dala-scroll-preset-dust .dala-scroll__dust-deep,
+	.dala-scroll-preset-dust .dala-scroll__dust-mote,
+	.dala-scroll-preset-dust .dala-scroll__thumb::after {
+		display: none;
+	}
+
+	.dala-scroll-preset-dust .dala-scroll__thumb {
+		-webkit-mask-image: none;
+		mask-image: none;
+		border-color: ButtonText;
+		box-shadow: none;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}

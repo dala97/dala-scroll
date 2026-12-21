@@ -1,6 +1,7 @@
 <script lang="ts">
-	import '#lib/presets/dust.css';
-	import '#lib/presets/water.css';
+	import { DalaScrollDust } from '#lib/presets/dust/index.js';
+	import { DalaScrollSpider } from '#lib/presets/spider/index.js';
+	import { DalaScrollWater } from '#lib/presets/water/index.js';
 	import { onDestroy } from 'svelte';
 	import {
 		DalaScroll,
@@ -11,7 +12,7 @@
 		type DalaScrollWheelAxis
 	} from '#lib';
 
-	type PresetId = 'dust' | 'water';
+	type PresetId = 'dust' | 'water' | 'spider';
 
 	type DemoItem = {
 		id: number;
@@ -41,7 +42,8 @@
 	};
 
 	type PlaygroundControl = 'radius' | 'thickness' | 'opacity' | 'color' | 'preset';
-	type PresetControl = 'color' | 'speed' | 'grain' | 'track' | 'particles' | 'thickness' | 'square';
+	type PresetControl =
+		'color' | 'speed' | 'grain' | 'track' | 'particles' | 'thickness' | 'square' | 'side';
 	type ActiveHighlightScope = 'playground' | 'preset';
 
 	const codeNewline = '\n';
@@ -169,6 +171,12 @@
 			description: 'Fallback delay before the scrolling state ends.'
 		},
 		{
+			name: 'wheelAxis',
+			type: "'native' | 'auto'",
+			fallback: "'native'",
+			description: 'Redirects vertical wheel input to horizontal when vertical cannot scroll.'
+		},
+		{
 			name: 'focusable',
 			type: 'boolean',
 			fallback: 'true',
@@ -245,6 +253,25 @@
 			type: 'string',
 			fallback: 'none',
 			description: 'Class list for the corner between two bars.'
+		},
+		{
+			name: 'rootContent',
+			type: 'Snippet',
+			fallback: 'none',
+			description:
+				'Optional snippet rendered inside the root alongside the viewport and scrollbars.'
+		},
+		{
+			name: 'scrollbarContent',
+			type: 'Snippet<[DalaScrollScrollbarContext]>',
+			fallback: 'none',
+			description: 'Optional snippet rendered inside each custom scrollbar track.'
+		},
+		{
+			name: 'thumbContent',
+			type: 'Snippet<[DalaScrollScrollbarContext]>',
+			fallback: 'none',
+			description: 'Optional snippet rendered inside each custom scrollbar thumb.'
 		},
 		{
 			name: 'rootProps',
@@ -326,8 +353,11 @@
 	let dustTrack = $state(true);
 	let dustParticles = $state(true);
 	let waterColor = $state('#38bdf8');
-	let waterThickness = $state(14);
+	let waterThickness = $state(10);
 	let waterSquare = $state(false);
+	let spiderColor = $state('#e4e4e7');
+	let spiderThickness = $state(24);
+	let spiderSide = $state(false);
 	let presetActive = $state<PresetControl | null>(null);
 
 	// Keep changed values highlighted briefly so quick clicks remain visible.
@@ -418,32 +448,24 @@
 	let waterStyle = $derived(
 		`--dala-scroll-water-color: ${waterColor}; --dala-scroll-water-thickness: ${waterThickness}px`
 	);
-	let presetStyle = $derived(activePreset === 'dust' ? dustStyle : waterStyle);
-	let presetRootClass = $derived(
-		activePreset === 'dust'
-			? `dala-scroll-preset-dust${dustTrack ? '' : ' dala-scroll-preset-dust--no-track'}${dustParticles ? '' : ' dala-scroll-preset-dust--no-particles'}`
-			: `dala-scroll-preset-water${waterSquare ? ' dala-scroll-preset-water--square' : ''}`
+	let spiderStyle = $derived(
+		`--dala-scroll-spider-color: ${spiderColor}; --dala-scroll-spider-thickness: ${spiderThickness}px`
 	);
 
 	let presetCodeLines = $derived<CodeToken[][]>(
 		activePreset === 'dust'
 			? [
 					[{ text: '<script lang="ts">' }],
-					[{ text: "  import { DalaScroll } from 'dala-scroll';" }],
-					[{ text: "  import 'dala-scroll/presets/dust.css';" }],
+					[{ text: "  import { DalaScrollDust } from 'dala-scroll/presets/dust';" }],
 					[{ text: '\x3C/script>' }],
 					[{ text: '' }],
-					[{ text: '<DalaScroll' }],
-					[{ text: '  scrollbars="custom"' }],
+					[{ text: '<DalaScrollDust' }],
 					[{ text: '  visibility="always"' }],
-					[
-						{ text: '  class="' },
-						{
-							text: `${presetRootClass} h-64`,
-							active: presetActive === 'track' || presetActive === 'particles'
-						},
-						{ text: '"' }
-					],
+					...(dustTrack ? [] : [[{ text: '  track={false}', active: presetActive === 'track' }]]),
+					...(dustParticles
+						? []
+						: [[{ text: '  particles={false}', active: presetActive === 'particles' }]]),
+					[{ text: '  class="h-64"' }],
 					[{ text: '  style="' }],
 					[
 						{ text: '    --dala-scroll-dust-color: ' },
@@ -463,38 +485,59 @@
 					[{ text: '  "' }],
 					[{ text: '>' }],
 					[{ text: '  <p>Content</p>' }],
-					[{ text: '</DalaScroll>' }]
+					[{ text: '</DalaScrollDust>' }]
 				]
-			: [
-					[{ text: '<script lang="ts">' }],
-					[{ text: "  import { DalaScroll } from 'dala-scroll';" }],
-					[{ text: "  import 'dala-scroll/presets/water.css';" }],
-					[{ text: '\x3C/script>' }],
-					[{ text: '' }],
-					[{ text: '<DalaScroll' }],
-					[{ text: '  scrollbars="custom"' }],
-					[{ text: '  visibility="always"' }],
-					[
-						{ text: '  class="' },
-						{ text: `${presetRootClass} h-64`, active: presetActive === 'square' },
-						{ text: '"' }
-					],
-					[{ text: '  style="' }],
-					[
-						{ text: '    --dala-scroll-water-color: ' },
-						{ text: waterColor, active: presetActive === 'color' },
-						{ text: ';' }
-					],
-					[
-						{ text: '    --dala-scroll-water-thickness: ' },
-						{ text: `${waterThickness}px`, active: presetActive === 'thickness' },
-						{ text: ';' }
-					],
-					[{ text: '  "' }],
-					[{ text: '>' }],
-					[{ text: '  <p>Content</p>' }],
-					[{ text: '</DalaScroll>' }]
-				]
+			: activePreset === 'water'
+				? [
+						[{ text: '<script lang="ts">' }],
+						[{ text: "  import { DalaScrollWater } from 'dala-scroll/presets/water';" }],
+						[{ text: '\x3C/script>' }],
+						[{ text: '' }],
+						[{ text: '<DalaScrollWater' }],
+						[{ text: '  visibility="always"' }],
+						...(waterSquare ? [[{ text: '  square', active: presetActive === 'square' }]] : []),
+						[{ text: '  class="h-64"' }],
+						[{ text: '  style="' }],
+						[
+							{ text: '    --dala-scroll-water-color: ' },
+							{ text: waterColor, active: presetActive === 'color' },
+							{ text: ';' }
+						],
+						[
+							{ text: '    --dala-scroll-water-thickness: ' },
+							{ text: `${waterThickness}px`, active: presetActive === 'thickness' },
+							{ text: ';' }
+						],
+						[{ text: '  "' }],
+						[{ text: '>' }],
+						[{ text: '  <p>Content</p>' }],
+						[{ text: '</DalaScrollWater>' }]
+					]
+				: [
+						[{ text: '<script lang="ts">' }],
+						[{ text: "  import { DalaScrollSpider } from 'dala-scroll/presets/spider';" }],
+						[{ text: '\x3C/script>' }],
+						[{ text: '' }],
+						[{ text: '<DalaScrollSpider' }],
+						[{ text: '  visibility="always"' }],
+						...(spiderSide ? [[{ text: '  side', active: presetActive === 'side' }]] : []),
+						[{ text: '  class="h-64"' }],
+						[{ text: '  style="' }],
+						[
+							{ text: '    --dala-scroll-spider-color: ' },
+							{ text: spiderColor, active: presetActive === 'color' },
+							{ text: ';' }
+						],
+						[
+							{ text: '    --dala-scroll-spider-thickness: ' },
+							{ text: `${spiderThickness}px`, active: presetActive === 'thickness' },
+							{ text: ';' }
+						],
+						[{ text: '  "' }],
+						[{ text: '>' }],
+						[{ text: '  <p>Content</p>' }],
+						[{ text: '</DalaScrollSpider>' }]
+					]
 	);
 
 	function presetTabClass(active: boolean): string {
@@ -1107,6 +1150,14 @@
 					>
 						Water
 					</button>
+					<button
+						type="button"
+						class={presetTabClass(activePreset === 'spider')}
+						aria-pressed={activePreset === 'spider'}
+						onclick={() => (activePreset = 'spider')}
+					>
+						Spider
+					</button>
 				</div>
 			</div>
 
@@ -1194,7 +1245,7 @@
 								class="size-4 accent-teal-400"
 							/>
 						</label>
-					{:else}
+					{:else if activePreset === 'water'}
 						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
 							<span>Drop color</span>
 							<span class="flex items-center gap-2">
@@ -1241,32 +1292,122 @@
 								class="h-4 w-4 accent-teal-400"
 							/>
 						</label>
+					{:else}
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Leg color</span>
+							<span class="flex items-center gap-2">
+								<span class="font-mono text-neutral-200">{spiderColor}</span>
+								<input
+									type="color"
+									bind:value={spiderColor}
+									oninput={() => activatePreset('color')}
+									onchange={() => flashPreset('color')}
+									class="h-8 w-12 cursor-pointer bg-transparent"
+								/>
+							</span>
+						</label>
+
+						<label class="flex flex-col gap-1.5 text-xs">
+							<span class="flex items-center justify-between text-neutral-400">
+								<span>Stride span</span>
+								<span class="font-mono text-neutral-200">{spiderThickness}px</span>
+							</span>
+							<input
+								type="range"
+								min="10"
+								max="34"
+								step="1"
+								bind:value={spiderThickness}
+								oninput={() => activatePreset('thickness')}
+								onchange={() => flashPreset('thickness')}
+								onpointerdown={() => activatePreset('thickness')}
+								onkeydown={() => activatePreset('thickness')}
+								onkeyup={releasePreset}
+								class="accent-teal-400"
+							/>
+						</label>
+
+						<label class="flex items-center justify-between gap-3 text-xs text-neutral-400">
+							<span>Side view</span>
+							<input
+								type="checkbox"
+								bind:checked={spiderSide}
+								onchange={() => flashPreset('side')}
+								onpointerdown={() => activatePreset('side')}
+								onkeydown={() => activatePreset('side')}
+								onkeyup={releasePreset}
+								class="h-4 w-4 accent-teal-400"
+							/>
+						</label>
 					{/if}
 
 					{@render formattedCode(presetCodeLines, 'Generated preset code')}
 				</div>
 
-				<div class="flex justify-center min-w-0 flex-col gap-3 border border-neutral-800 bg-neutral-950 p-4">
+				<div
+					class="flex min-w-0 flex-col justify-center gap-3 border border-neutral-800 bg-neutral-950 p-4"
+				>
 					<p class="text-xs text-neutral-400 italic">Scroll in either direction, or drag a bar.</p>
 
-					<DalaScroll
-						orientation="both"
-						scrollbars="custom"
-						visibility="always"
-						scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
-						class="{presetRootClass} h-72 border border-neutral-800 bg-neutral-950"
-						viewportClass="p-3"
-						style={presetStyle}
-					>
-						<div class="grid w-max grid-cols-5 gap-2">
-							{#each cells as cell (cell.id)}
-								<div class="w-32 bg-neutral-900 p-3">
-									<p class="text-sm font-medium">{cell.title}</p>
-									<p class="text-xs text-neutral-400">{cell.description}</p>
-								</div>
-							{/each}
-						</div>
-					</DalaScroll>
+					{#if activePreset === 'dust'}
+						<DalaScrollDust
+							orientation="both"
+							visibility="always"
+							track={dustTrack}
+							particles={dustParticles}
+							scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
+							class="h-72 border border-neutral-800 bg-neutral-950"
+							viewportClass="p-3"
+							style={dustStyle}
+						>
+							<div class="grid w-max grid-cols-5 gap-2">
+								{#each cells as cell (cell.id)}
+									<div class="w-32 bg-neutral-900 p-3">
+										<p class="text-sm font-medium">{cell.title}</p>
+										<p class="text-xs text-neutral-400">{cell.description}</p>
+									</div>
+								{/each}
+							</div>
+						</DalaScrollDust>
+					{:else if activePreset === 'water'}
+						<DalaScrollWater
+							orientation="both"
+							visibility="always"
+							square={waterSquare}
+							scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
+							class="h-72 border border-neutral-800 bg-neutral-950"
+							viewportClass="p-3"
+							style={waterStyle}
+						>
+							<div class="grid w-max grid-cols-5 gap-2">
+								{#each cells as cell (cell.id)}
+									<div class="w-32 bg-neutral-900 p-3">
+										<p class="text-sm font-medium">{cell.title}</p>
+										<p class="text-xs text-neutral-400">{cell.description}</p>
+									</div>
+								{/each}
+							</div>
+						</DalaScrollWater>
+					{:else}
+						<DalaScrollSpider
+							orientation="both"
+							visibility="always"
+							side={spiderSide}
+							scrollbarLabels={{ vertical: 'Preset rows', horizontal: 'Preset columns' }}
+							class="h-72 border border-neutral-800 bg-neutral-950"
+							viewportClass="p-3"
+							style="--dala-scroll-spider-shadow: drop-shadow(0 0 4px #47c2ff); {spiderStyle}"
+						>
+							<div class="grid w-max grid-cols-5 gap-2">
+								{#each cells as cell (cell.id)}
+									<div class="w-32 bg-neutral-900 p-3">
+										<p class="text-sm font-medium">{cell.title}</p>
+										<p class="text-xs text-neutral-400">{cell.description}</p>
+									</div>
+								{/each}
+							</div>
+						</DalaScrollSpider>
+					{/if}
 				</div>
 			</article>
 		</section>

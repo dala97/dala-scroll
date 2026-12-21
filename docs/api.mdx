@@ -13,6 +13,7 @@ import {
 	type DalaScrollMetrics,
 	type DalaScrollOrientation,
 	type DalaScrollProps,
+	type DalaScrollScrollbarContext,
 	type DalaScrollScrollbars,
 	type DalaScrollStepper,
 	type DalaScrollStepperLabels,
@@ -49,6 +50,9 @@ import {
 | `scrollbarClass`   | `string`                                                        | none         | Class list applied to each custom scrollbar track.                                   |
 | `thumbClass`       | `string`                                                        | none         | Class list applied to each custom scrollbar thumb.                                   |
 | `cornerClass`      | `string`                                                        | none         | Class list applied to the corner between two custom scrollbars.                      |
+| `rootContent`      | `Snippet`                                                       | none         | Optional snippet rendered inside the root alongside the viewport and scrollbars.     |
+| `scrollbarContent` | `Snippet<[DalaScrollScrollbarContext]>`                         | none         | Optional snippet rendered inside each custom scrollbar track.                        |
+| `thumbContent`     | `Snippet<[DalaScrollScrollbarContext]>`                         | none         | Optional snippet rendered inside each custom scrollbar thumb.                        |
 | `rootProps`        | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional root attributes. `class` and `style` are excluded.                        |
 | `viewportProps`    | `HTMLAttributes<HTMLDivElement>`                                | none         | Additional viewport attributes. `id`, `class`, `style`, and `onscroll` are excluded. |
 | `onscroll`         | `(event: Event) => void`                                        | none         | Called after every viewport scroll event.                                            |

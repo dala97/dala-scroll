@@ -1,0 +1,81 @@
+/*
+ * Spider preset for DalaScroll custom scrollbars.
+ * Usage: import { DalaScrollSpider } from 'dala-scroll/presets/spider'
+ */
+
+.dala-scroll-preset-spider {
+	--_spider-color: var(--dala-scroll-spider-color, currentColor);
+	--_spider-print-color: var(--dala-scroll-spider-print-color, var(--_spider-color));
+	--_spider-print-opacity: var(--dala-scroll-spider-print-opacity, 0.55);
+	--_spider-leg-width: var(--dala-scroll-spider-leg-width, 1.5px);
+	--_spider-shadow: var(--dala-scroll-spider-shadow, none);
+	--_spider-thickness: var(--dala-scroll-spider-thickness, 1.5rem);
+	--_spider-opacity: var(--dala-scroll-spider-opacity, 0.85);
+	--_spider-opacity-hover: var(--dala-scroll-spider-opacity-hover, 1);
+
+	--dala-scroll-scrollbar-size: var(--_spider-thickness);
+	--dala-scroll-scrollbar-inset: var(--dala-scroll-spider-inset, 0.25rem);
+	--dala-scroll-thumb-background: transparent;
+	--dala-scroll-thumb-color: transparent;
+	--dala-scroll-thumb-opacity: 0;
+	--dala-scroll-thumb-opacity-hover: 0;
+	--dala-scroll-focus-color: var(--_spider-color);
+	--dala-scroll-corner-color: transparent;
+	--dala-scroll-stepper-color: var(--_spider-color);
+	--dala-scroll-stepper-background: transparent;
+	--dala-scroll-stepper-border: 1px solid color-mix(in oklab, var(--_spider-color) 28%, transparent);
+}
+
+.dala-scroll-preset-spider .dala-scroll__scrollbar {
+	overflow: visible;
+	background: transparent;
+	box-shadow: none;
+}
+
+.dala-scroll__spider-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.dala-scroll__spider-prints {
+	pointer-events: none;
+}
+
+.dala-scroll__spider-print {
+	fill: var(--_spider-print-color);
+}
+
+.dala-scroll__spider-legs {
+	opacity: var(--_spider-opacity);
+	filter: var(--_spider-shadow);
+	transition: opacity 120ms ease;
+}
+
+.dala-scroll-preset-spider .dala-scroll__scrollbar:hover .dala-scroll__spider-legs,
+.dala-scroll-preset-spider .dala-scroll__scrollbar[data-dragging='true'] .dala-scroll__spider-legs {
+	opacity: var(--_spider-opacity-hover);
+}
+
+.dala-scroll__spider-leg {
+	fill: none;
+	stroke: var(--_spider-color);
+	stroke-width: var(--_spider-leg-width);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dala-scroll__spider-legs {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.dala-scroll-preset-spider .dala-scroll__spider-canvas {
+		display: none;
+	}
+}

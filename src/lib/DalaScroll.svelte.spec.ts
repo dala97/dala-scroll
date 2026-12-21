@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import DalaScroll from './DalaScroll.svelte';
-import type { DalaScrollAxis, DalaScrollMetrics } from './types';
+import { DalaScrollDust } from './presets/dust';
+import { DalaScrollSpider } from './presets/spider';
+import { DalaScrollWater } from './presets/water';
+import type { DalaScrollAxis, DalaScrollMetrics, DalaScrollScrollbarContext } from './types';
 
 const SIZE_STYLE = 'width: 200px; height: 200px';
 
@@ -160,13 +163,43 @@ describe('DalaScroll.svelte', () => {
 		expect(getComputedStyle(thumb).backgroundImage).toContain('linear-gradient');
 	});
 
-	it('renders the gooey water layers when the water preset class is active', async () => {
+	it('supports rootContent, scrollbarContent, and thumbContent snippets with scrollbar context', async () => {
+		const rootContent = createRawSnippet(() => ({
+			render: () => '<span data-custom-root></span>'
+		}));
+		const scrollbarContent = createRawSnippet<[DalaScrollScrollbarContext]>((context) => ({
+			render: () => `<span data-custom-scrollbar="${context().axis}"></span>`
+		}));
+		const thumbContent = createRawSnippet<[DalaScrollScrollbarContext]>((context) => ({
+			render: () => `<span data-custom-thumb="${context().axis}"></span>`
+		}));
+
 		const { container } = await renderScroll({
 			children: content(),
-			orientation: 'vertical',
+			orientation: 'both',
 			scrollbars: 'custom',
 			visibility: 'always',
-			class: 'dala-scroll-preset-water',
+			rootContent,
+			scrollbarContent,
+			thumbContent,
+			style: SIZE_STYLE
+		});
+
+		const verticalBar = getScrollbar(container, 'vertical');
+		const horizontalBar = getScrollbar(container, 'horizontal');
+
+		expect(container.querySelector('[data-custom-root]')).not.toBeNull();
+		expect(verticalBar.querySelector('[data-custom-scrollbar="y"]')).not.toBeNull();
+		expect(horizontalBar.querySelector('[data-custom-scrollbar="x"]')).not.toBeNull();
+		expect(getThumb(verticalBar).querySelector('[data-custom-thumb="y"]')).not.toBeNull();
+		expect(getThumb(horizontalBar).querySelector('[data-custom-thumb="x"]')).not.toBeNull();
+	});
+
+	it('renders the gooey water layers in DalaScrollWater', async () => {
+		const { container } = await render(DalaScrollWater, {
+			children: content(),
+			orientation: 'vertical',
+			visibility: 'always',
 			style: SIZE_STYLE
 		});
 
@@ -185,29 +218,28 @@ describe('DalaScroll.svelte', () => {
 		expect(root?.style.getPropertyValue('--dala-scroll-water-filter')).toBe(`url(#${filter?.id})`);
 	});
 
-	it('does not render water layers for other presets', async () => {
+	it('keeps the core DalaScroll primitive free of preset layers', async () => {
 		const { container } = await renderScroll({
 			children: content(),
 			orientation: 'vertical',
 			scrollbars: 'custom',
 			visibility: 'always',
-			class: 'dala-scroll-preset-dust',
 			style: SIZE_STYLE
 		});
 
 		const thumb = getThumb(getScrollbar(container, 'vertical'));
 
 		expect(thumb.querySelector('.dala-scroll__water-drop')).toBeNull();
+		expect(thumb.querySelector('.dala-scroll__dust-deep')).toBeNull();
 		expect(container.querySelector('.dala-scroll__water-filter-defs')).toBeNull();
 	});
 
-	it('removes border radius when the square water modifier class is active', async () => {
-		const { container } = await renderScroll({
+	it('removes border radius when square is enabled on DalaScrollWater', async () => {
+		const { container } = await render(DalaScrollWater, {
 			children: content(),
 			orientation: 'vertical',
-			scrollbars: 'custom',
 			visibility: 'always',
-			class: 'dala-scroll-preset-water dala-scroll-preset-water--square',
+			square: true,
 			style: SIZE_STYLE
 		});
 
@@ -225,13 +257,29 @@ describe('DalaScroll.svelte', () => {
 		expect(getComputedStyle(droplet!).borderTopLeftRadius).toBe('0px');
 	});
 
-	it('keeps the dust scrollbar overflow visible without track styles when no-track is active', async () => {
-		const { container } = await renderScroll({
+	it('feathers the dust thumb inward and keeps the track free of dust fragments', async () => {
+		const { container } = await render(DalaScrollDust, {
 			children: content(),
 			orientation: 'vertical',
-			scrollbars: 'custom',
 			visibility: 'always',
-			class: 'dala-scroll-preset-dust dala-scroll-preset-dust--no-track',
+			style: SIZE_STYLE
+		});
+
+		const scrollbar = getScrollbar(container, 'vertical');
+		const thumb = getThumb(scrollbar);
+		const thumbStyles = getComputedStyle(thumb);
+
+		expect(getComputedStyle(scrollbar, '::before').content).toBe('none');
+		expect(getComputedStyle(scrollbar, '::after').content).toBe('none');
+		expect(thumbStyles.maskImage || thumbStyles.webkitMaskImage).toContain('linear-gradient');
+	});
+
+	it('keeps the dust scrollbar overflow visible without track styles when track is false', async () => {
+		const { container } = await render(DalaScrollDust, {
+			children: content(),
+			orientation: 'vertical',
+			visibility: 'always',
+			track: false,
 			style: SIZE_STYLE
 		});
 
@@ -242,22 +290,79 @@ describe('DalaScroll.svelte', () => {
 		expect(styles.boxShadow).toBe('none');
 	});
 
-	it('hides floating dust particles when no-particles is active', async () => {
-		const { container } = await renderScroll({
+	it('omits floating dust particle nodes and pseudo-elements when particles is false', async () => {
+		const { container } = await render(DalaScrollDust, {
 			children: content(),
 			orientation: 'vertical',
-			scrollbars: 'custom',
 			visibility: 'always',
-			class: 'dala-scroll-preset-dust dala-scroll-preset-dust--no-particles',
+			particles: false,
 			style: SIZE_STYLE
 		});
 
 		const scrollbar = getScrollbar(container, 'vertical');
 		const thumb = getThumb(scrollbar);
 
+		expect(thumb.querySelector('.dala-scroll__dust-deep')).toBeNull();
+		expect(scrollbar.querySelector('.dala-scroll__dust-wake')).toBeNull();
 		expect(getComputedStyle(scrollbar, '::before').content).toBe('none');
 		expect(getComputedStyle(scrollbar, '::after').content).toBe('none');
 		expect(getComputedStyle(thumb, '::before').content).toBe('none');
+	});
+
+	it('stirs dust parallax and wake motes when scrolling with DalaScrollDust', async () => {
+		const result = await render(DalaScrollDust, {
+			children: content(),
+			orientation: 'vertical',
+			visibility: 'always',
+			style: SIZE_STYLE
+		});
+		const { container } = result;
+		const component = result.component as ScrollInstance;
+
+		const root = container.querySelector<HTMLElement>('[data-dala-scroll]');
+		const scrollbar = getScrollbar(container, 'vertical');
+		const thumb = getThumb(scrollbar);
+
+		expect(thumb.querySelector('.dala-scroll__dust-deep')).not.toBeNull();
+		expect(scrollbar.querySelectorAll('.dala-scroll__dust-mote')).toHaveLength(6);
+
+		await expect.poll(() => component.getMetrics()?.canScrollY).toBe(true);
+		component.scrollTo(120);
+
+		await expect
+			.poll(() => Number(root?.style.getPropertyValue('--_dust-scroll-y') ?? 0))
+			.toBeGreaterThan(0);
+	});
+
+	it('renders 8 joined spider legs without visible foothold dots and steps on scroll in DalaScrollSpider', async () => {
+		const result = await render(DalaScrollSpider, {
+			children: content(),
+			orientation: 'vertical',
+			visibility: 'always',
+			style: SIZE_STYLE
+		});
+		const { container } = result;
+		const component = result.component as ScrollInstance;
+
+		const scrollbar = getScrollbar(container, 'vertical');
+
+		await expect.poll(() => component.getMetrics().canScrollY).toBe(true);
+		await expect.poll(() => scrollbar.querySelectorAll('.dala-scroll__spider-leg').length).toBe(8);
+		expect(scrollbar.querySelectorAll('.dala-scroll__spider-point')).toHaveLength(0);
+
+		const initialPaths = Array.from(
+			scrollbar.querySelectorAll<SVGPathElement>('.dala-scroll__spider-leg')
+		).map((leg) => leg.getAttribute('d'));
+
+		component.scrollTo(120);
+
+		await expect
+			.poll(() =>
+				Array.from(scrollbar.querySelectorAll<SVGPathElement>('.dala-scroll__spider-leg')).map(
+					(leg) => leg.getAttribute('d')
+				)
+			)
+			.not.toEqual(initialPaths);
 	});
 
 	it('handles right-to-left horizontal scrolling', async () => {

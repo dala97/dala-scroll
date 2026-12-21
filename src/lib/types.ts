@@ -37,6 +37,30 @@ export interface DalaScrollStepperLabels {
 	right?: string;
 }
 
+export interface DalaScrollScrollbarContext {
+	readonly axis: DalaScrollAxis;
+	readonly thumbSize: number;
+	readonly thumbOffset: number;
+	readonly scrollPosition: number;
+	readonly maxScroll: number;
+	readonly progress: number;
+	readonly canScroll: boolean;
+	readonly scrolling: boolean;
+	readonly dragging: boolean;
+	readonly rtl: boolean;
+}
+
+export interface DalaScrollInstance {
+	getViewport(): HTMLDivElement | undefined;
+	getMetrics(): DalaScrollMetrics;
+	scrollTo(options: ScrollToOptions): void;
+	scrollTo(top: number, left?: number): void;
+	scrollBy(options: ScrollToOptions): void;
+	scrollBy(top: number, left?: number): void;
+	scrollToStart(axis?: DalaScrollAxis): void;
+	scrollToEnd(axis?: DalaScrollAxis): void;
+}
+
 export interface DalaScrollProps {
 	children?: import('svelte').Snippet;
 	orientation?: DalaScrollOrientation;
@@ -62,6 +86,9 @@ export interface DalaScrollProps {
 	scrollbarClass?: string;
 	thumbClass?: string;
 	cornerClass?: string;
+	rootContent?: import('svelte').Snippet;
+	scrollbarContent?: import('svelte').Snippet<[DalaScrollScrollbarContext]>;
+	thumbContent?: import('svelte').Snippet<[DalaScrollScrollbarContext]>;
 	rootProps?: Omit<import('svelte/elements').HTMLAttributes<HTMLDivElement>, 'class' | 'style'>;
 	viewportProps?: Omit<
 		import('svelte/elements').HTMLAttributes<HTMLDivElement>,
