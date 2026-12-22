@@ -9,6 +9,8 @@ The primitive keeps native scrolling, native keyboard behavior, and browser
 scroll anchoring. Custom scrollbars add pointer dragging and keyboard control
 without replacing the scroll container.
 
+<video src="src/lib/assets/spider.webm" controls autoplay loop muted playsinline aria-label="Spider preset preview"></video>
+
 ## Installation
 
 ```sh
